@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { RootLayout } from "../layouts/RootLayouts";
-import { AboutPage, HomePage, AccesoriesPage } from "../pages";
+import { AboutPage, HomePage, RingsPage, EarringsPage, NecklacesPage, EarcuffsPage, BraceletsPage  } from "../pages";
 
 export const router = createBrowserRouter([
   {
@@ -12,8 +12,24 @@ export const router = createBrowserRouter([
             element: <HomePage />,
         },
         {
-            path: "accesorios",
-            element: <AccesoriesPage />,
+            path: "anillos",
+            element: <RingsPage />,
+        },
+        {
+            path: "aretes",
+            element: <EarringsPage />,
+        },
+        {
+            path: "collares",
+            element: <NecklacesPage />,
+        },
+        {
+            path: "earcuffs",
+            element: <EarcuffsPage />,
+        },
+        {
+            path: "pulseras",
+            element: <BraceletsPage />,
         },
         {
             path: "nosotros",

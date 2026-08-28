@@ -5,7 +5,7 @@ import {
 	HiOutlineShoppingBag,
 } from 'react-icons/hi';
 import { FaBarsStaggered } from 'react-icons/fa6';
-import { Logo } from "./logo";
+import { Logo } from "./Logo";
 
 export const Navbar = () => {
     return (
@@ -19,8 +19,8 @@ export const Navbar = () => {
                         to={link.href}
                         className={({ isActive }) =>
 							`${
-								isActive ? 'text-cyan-600 underline' : ''
-							} transition-all duration-300 font-medium hover:text-cyan-600 hover:underline `
+								isActive ? 'text-rm-gold underline' : ''
+							} transition-all duration-300 font-medium hover:text-rm-gold `
 						}
                     >
                         {link.title}

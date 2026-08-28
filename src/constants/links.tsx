@@ -13,11 +13,31 @@ export const navbarLinks = [
 	},
 	{
 		id: 2,
-		title: 'Accesorios',
-		href: '/accesorios',
+		title: 'Anillos',
+		href: '/anillos',
 	},
 	{
 		id: 3,
+		title: 'Aretes',
+		href: '/aretes',
+	},
+	{
+		id: 4,
+		title: 'Collares',
+		href: '/collares',
+	},
+	{
+		id: 5,
+		title: 'Earcuffs',
+		href: '/earcuffs',
+	},
+	{
+		id: 6,
+		title: 'Pulseras',
+		href: '/pulseras',
+	},
+	{
+		id: 7,
 		title: 'Sobre Nosotros',
 		href: '/nosotros',
 	},
@@ -39,7 +59,7 @@ export const socialLinks = [
 	{
 		id: 3,
 		title: 'Instagram',
-		href: 'https://www.instagram.com',
+		href: 'https://www.instagram.com/accesoriosrm24?igsi=MWpyN3MzdXgxNHJyZw%3D%3D&utm_source=qr',
 		icon: <FaInstagram />,
 	},
 	{
