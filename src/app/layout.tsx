@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Alex_Brush, Inter, Playfair_Display } from 'next/font/google';
 import { Footer } from '@/components/shared/Footer';
 import { Navbar } from '@/components/shared/Navbar';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
@@ -14,6 +15,8 @@ const alexBrush = Alex_Brush({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: 'Accesorios RM | Bisutería, pulseras, anillos y collares',
     template: '%s | Accesorios RM',

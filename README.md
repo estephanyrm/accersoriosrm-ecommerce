@@ -18,7 +18,7 @@ Tienda de bisutería (pulseras, anillos, aretes, collares y earcuffs) de Accesor
 ```bash
 npm install
 cp .env.example .env   # variables de entorno locales
-npm run db:up          # levanta PostgreSQL en Docker (puerto 5433)
+npm run db:up          # levanta PostgreSQL en Docker (puerto 5442)
 npm run db:migrate     # aplica las migraciones
 npm run db:seed        # carga datos de ejemplo
 npm run dev

@@ -1,9 +1,17 @@
+import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { legalLinks, navbarLinks, socialLinks } from '@/constants/links';
 import { Logo } from './Logo';
 
-export const Footer = () => {
-  const year = new Date().getFullYear();
+/** Año actual, cacheado: se recalcula como mucho una vez al día */
+async function getCurrentYear() {
+  'use cache';
+  cacheLife('days');
+  return new Date().getFullYear();
+}
+
+export const Footer = async () => {
+  const year = await getCurrentYear();
 
   return (
     <footer className="mt-16 bg-rm-ink text-white/80">
