@@ -399,6 +399,8 @@ model Order {
   id              String        @id @default(cuid())
   /// Número visible para el cliente (RM-1001…)
   number          Int           @unique @default(autoincrement())
+  /// Token privado para que el cliente consulte su pedido sin iniciar sesión
+  accessToken     String        @unique
   customerId      String
   customer        Customer      @relation(fields: [customerId], references: [id])
   channel         SalesChannel  @default(WEB)
@@ -472,6 +474,8 @@ model OrderItem {
 
 model Payment {
   id          String        @id @default(cuid())
+  /// Referencia única enviada a la pasarela (p. ej. RM-1001-ab12cd)
+  reference   String?       @unique
   orderId     String
   order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
   method      PaymentMethod
