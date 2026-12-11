@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-swash: var(--font-alex-brush), cursive;
+}
+
+@theme {
+  --color-rm-cream: #faf3e9;
+  --color-rm-white: #fef9f2;
+  --color-rm-beige: #efddc5;
+  --color-rm-sand: #f6e6d0;
+
+  --color-rm-gold: #c99a3d;
+  --color-rm-gold-light: #debe94;
+
+  --color-rm-brown: #6b5540;
+  --color-rm-charcoal: #2c241b;
+  --color-rm-terracotta: #a4785a;
+
+  --color-rm-border: #e5d5c1;
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
