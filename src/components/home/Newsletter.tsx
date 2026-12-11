@@ -45,7 +45,6 @@ export const Newsletter = () => {
         <span aria-hidden className="pointer-events-none absolute -top-10 -left-6 font-swash text-[10rem] leading-none text-rm-gold/10">
           RM
         </span>
-        <p className="tagline mb-3 text-xs text-rm-gold">Club Accesorios RM</p>
         <h2 id="newsletter" className="mx-auto max-w-xl text-3xl md:text-4xl">
           10 % de descuento en tu primera compra
         </h2>
