@@ -1,0 +1,152 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ProductCard } from '@/components/catalog/ProductCard';
+import { Reveal } from '@/components/motion/Reveal';
+import { ProductGallery } from '@/components/product/ProductGallery';
+import { ProductInfoTabs } from '@/components/product/ProductInfoTabs';
+import { ProductPurchase } from '@/components/product/ProductPurchase';
+import { absoluteUrl, jsonLd, SITE_NAME } from '@/lib/site';
+import { getProductBySlug, getPublishedProductSlugs, getRelatedProducts } from '@/server/catalog';
+
+export async function generateStaticParams() {
+  const products = await getPublishedProductSlugs();
+  return products.map(p => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<'/producto/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return {};
+  const image = product.media.find(m => m.type === 'IMAGE');
+  return {
+    title: product.seoTitle ?? product.name,
+    description: product.seoDescription ?? product.description.slice(0, 155),
+    alternates: { canonical: `/producto/${product.slug}` },
+    openGraph: {
+      title: product.name,
+      description: product.description,
+      images: image ? [{ url: absoluteUrl(image.url), alt: image.alt ?? product.name }] : undefined,
+    },
+  };
+}
+
+export default async function ProductPage({ params }: PageProps<'/producto/[slug]'>) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  const related = await getRelatedProducts(product.categoryId, product.id);
+  const images = product.media.filter(m => m.type === 'IMAGE');
+  const prices = product.variants.map(v => v.price);
+  const inStock = product.variants.some(v => v.stock > 0);
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    image: images.map(m => absoluteUrl(m.url)),
+    sku: product.variants[0]?.sku,
+    brand: { '@type': 'Brand', name: SITE_NAME },
+    category: product.category.name,
+    material: product.material ?? undefined,
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'COP',
+      lowPrice: Math.min(...prices),
+      highPrice: Math.max(...prices),
+      offerCount: product.variants.length,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: absoluteUrl(`/producto/${product.slug}`),
+    },
+  };
+
+  const breadcrumbData = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: product.category.name, item: absoluteUrl(`/${product.category.slug}`) },
+      { '@type': 'ListItem', position: 3, name: product.name },
+    ],
+  };
+
+  return (
+    <main className="flex-1">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbData)} />
+
+      <div className="container py-8 md:py-12">
+        <nav aria-label="Migas de pan" className="mb-6 text-xs text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link href="/" className="hover:text-rm-gold">
+                Inicio
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link href={`/${product.category.slug}`} className="hover:text-rm-gold">
+                {product.category.name}
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li aria-current="page" className="text-foreground">
+              {product.name}
+            </li>
+          </ol>
+        </nav>
+
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <ProductGallery
+            name={product.name}
+            media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
+          />
+
+          <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
+            <div>
+              <p className="tagline mb-2 text-xs text-rm-gold">{product.category.name}</p>
+              <h1 className="text-3xl md:text-4xl">{product.name}</h1>
+              <p className="mt-4 leading-relaxed text-muted-foreground">{product.description}</p>
+            </div>
+
+            <ProductPurchase
+              product={{
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                compareAtPrice: product.compareAtPrice,
+                image: images[0]?.url ?? null,
+                variants: product.variants.map(v => ({ id: v.id, name: v.name, price: v.price, stock: v.stock })),
+              }}
+            />
+
+            <ProductInfoTabs
+              features={product.features}
+              material={product.material}
+              sizeGuide={product.sizeGuide}
+              careInstructions={product.careInstructions}
+              deliveryInfo={product.deliveryInfo}
+            />
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section className="mt-24" aria-labelledby="relacionados">
+            <h2 id="relacionados" className="mb-8 text-2xl md:text-3xl">
+              También te puede gustar
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+              {related.map((p, i) => (
+                <Reveal as="li" key={p.id} delay={i * 80}>
+                  <ProductCard product={p} />
+                </Reveal>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

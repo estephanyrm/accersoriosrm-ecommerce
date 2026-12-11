@@ -1,12 +1,13 @@
 'use client';
 
-import { Search, ShoppingBag, User } from 'lucide-react';
+import { ShoppingBag, User } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
 import { NavLinks } from './NavLinks';
+import { SearchDialog } from './SearchDialog';
 
 const iconButton =
   'relative grid size-10 place-items-center rounded-full transition-colors hover:bg-rm-sand hover:text-rm-navy';
@@ -37,9 +38,7 @@ export const Navbar = () => {
         </div>
         <NavLinks />
         <div className="flex items-center gap-1">
-          <button type="button" className={iconButton} aria-label="Buscar">
-            <Search className="size-5" />
-          </button>
+          <SearchDialog triggerClassName={iconButton} />
           <Link href="/cuenta" className={iconButton} aria-label="Mi cuenta">
             <User className="size-5" />
           </Link>

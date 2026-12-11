@@ -2,7 +2,8 @@
  * Datos de ejemplo para desarrollo. Idempotente: se puede ejecutar varias veces.
  * Uso: npm run db:seed
  *
- * Las fotos de pulseras vienen del Instagram de la marca (baja resolución, solo de ejemplo).
+ * Las fotos de pulseras vienen del Instagram de la marca (baja resolución, solo de ejemplo);
+ * el resto son fotos libres de Unsplash. Los earcuffs no tienen foto todavía.
  * Los precios, costos y tarifas de envío son valores de ejemplo: ajústalos desde el panel.
  */
 import 'dotenv/config';
@@ -42,7 +43,7 @@ const categories = [
     slug: 'aretes',
     name: 'Aretes',
     description: 'Topos, argollas y aretes statement para cada ocasión.',
-    image: unsplash('photo-1635767798638-3e25273a8236'),
+    image: unsplash('photo-1630019852942-f89202989a59'),
     sortOrder: 2,
   },
   {
@@ -56,7 +57,7 @@ const categories = [
     slug: 'earcuffs',
     name: 'Earcuffs',
     description: 'Ear cuffs sin perforación para un look moderno.',
-    image: unsplash('photo-1630019852942-f89202989a59'),
+    image: null,
     sortOrder: 4,
   },
   {
@@ -215,36 +216,18 @@ const products: SeedProduct[] = [
     variants: [{ sku: 'BRA-DOR-UN', name: 'Talla única', size: 'Talla única', stock: 4 }],
   },
   {
-    slug: 'pulsera-macrame-bano-de-oro',
-    name: 'Pulsera Macramé Baño de Oro',
-    category: 'pulseras',
-    description: 'Pulsera tejida en hilo macramé con balines bañados en oro de 24k.',
-    finish: MetalFinish.DORADO,
-    material: 'Hilo macramé y balines con baño en oro 24k',
-    price: 27000,
-    costPrice: 9000,
-    features: ['Hecha a mano', 'Tejido macramé', 'Baño en oro 24k'],
-    images: [unsplash('photo-1611591475140-be3872148081')],
-    sizeGuide: BRACELET_GUIDE,
-    variants: [{ sku: 'PUL-MAC-AJ', name: 'Ajustable', size: 'Ajustable', stock: 10 }],
-  },
-  {
-    slug: 'pulsera-perlas-barrocas',
-    name: 'Pulsera Perlas Barrocas',
-    category: 'pulseras',
-    description: 'Perlas cultivadas de agua dulce con insumos gold filled. Romántica y atemporal.',
-    finish: MetalFinish.DORADO,
-    material: 'Perlas de agua dulce y gold filled 14k',
-    price: 52000,
-    costPrice: 22000,
-    features: ['Perlas naturales', 'Gold filled 14k', 'Hecha a mano'],
+    slug: 'aretes-statement-zafiro',
+    name: 'Aretes Statement Zafiro',
+    category: 'aretes',
+    description: 'Aretes largos con cristal azul zafiro rodeado de circonias. Perfectos para eventos y noches especiales.',
+    finish: MetalFinish.PLATEADO,
+    material: 'Aleación con baño en rodio, cristal y circonias',
+    price: 49000,
+    costPrice: 19000,
+    features: ['Circonias', 'Cierre de presión', 'Para ocasiones especiales'],
     images: [unsplash('photo-1535632066927-ab7c9ab60908')],
-    sizeGuide: BRACELET_GUIDE,
     isNewArrival: true,
-    variants: [
-      { sku: 'PUL-PER-16', name: '16 cm', size: '16 cm', stock: 3 },
-      { sku: 'PUL-PER-18', name: '18 cm', size: '18 cm', stock: 4 },
-    ],
+    variants: [{ sku: 'ARE-ZAF-UN', name: 'Talla única', size: 'Talla única', stock: 4 }],
   },
   // ── Anillos ──
   {
@@ -267,84 +250,84 @@ const products: SeedProduct[] = [
     ],
   },
   {
-    slug: 'anillo-alambrismo-cuarzo-verde',
-    name: 'Anillo Alambrismo Cuarzo Verde',
+    slug: 'anillo-halo-rosa',
+    name: 'Anillo Halo Rosa',
     category: 'anillos',
-    description: 'Anillo artesanal en alambre chapado en oro envuelto a mano con cuarzo verde natural.',
-    finish: MetalFinish.DORADO,
-    material: 'Alambre de latón chapado en oro y cuarzo natural',
-    price: 34000,
-    costPrice: 12000,
-    features: ['Hecho a mano', 'Piedra natural', 'Ajustable'],
+    description: 'Anillo con piedra rosa talla esmeralda rodeada de un halo de circonias. Romántico y luminoso.',
+    finish: MetalFinish.ORO_ROSA,
+    material: 'Acero inoxidable con baño en oro rosa y circonias',
+    price: 54000,
+    costPrice: 21000,
+    features: ['Baño en oro rosa', 'Circonias', 'Hipoalergénico'],
     images: [unsplash('photo-1603561591411-07134e71a2a9')],
     sizeGuide: RING_GUIDE,
     isNewArrival: true,
-    variants: [{ sku: 'ANI-CUA-AJ', name: 'Ajustable', size: 'Ajustable', stock: 6 }],
+    variants: [
+      { sku: 'ANI-HAL-6', name: 'Talla 6', size: '6', stock: 2 },
+      { sku: 'ANI-HAL-7', name: 'Talla 7', size: '7', stock: 4 },
+    ],
   },
   // ── Aretes ──
   {
-    slug: 'aretes-arracadas-geometricas',
-    name: 'Aretes Arracadas Geométricas',
+    slug: 'aretes-corazon-azul',
+    name: 'Aretes Corazón Azul',
     category: 'aretes',
-    description: 'Argollas geométricas en acero inoxidable con baño de oro 18k. Livianas y cómodas.',
+    description: 'Aretes colgantes con corazón de cristal azul y gancho dorado. Livianos y llenos de color.',
     finish: MetalFinish.DORADO,
-    material: 'Acero inoxidable con baño en oro 18k',
+    material: 'Cristal y gancho de acero con baño en oro',
     price: 29000,
     costPrice: 10000,
-    features: ['Acero inoxidable', 'Baño en oro 18k', 'Resistente al agua'],
-    images: [unsplash('photo-1635767798638-3e25273a8236')],
-    isBestSeller: true,
-    variants: [
-      { sku: 'ARE-GEO-20', name: '20 mm', size: '20 mm', stock: 8 },
-      { sku: 'ARE-GEO-25', name: '25 mm', size: '25 mm', price: 32000, stock: 6 },
-    ],
-  },
-  {
-    slug: 'aretes-botanicos-de-arcilla',
-    name: 'Aretes Botánicos de Arcilla',
-    category: 'aretes',
-    description: 'Aretes modelados a mano en arcilla polimérica ultraliviana con postes hipoalergénicos.',
-    finish: MetalFinish.DORADO,
-    material: 'Arcilla polimérica y postes de acero',
-    price: 24000,
-    compareAtPrice: 30000,
-    costPrice: 8000,
-    features: ['Hechos a mano', 'Ultralivianos', 'Hipoalergénicos'],
+    features: ['Cristal', 'Gancho en acero', 'Livianos'],
     images: [unsplash('photo-1630019852942-f89202989a59')],
-    isOnSale: true,
-    variants: [{ sku: 'ARE-BOT-UN', name: 'Medianos', size: 'Medianos', stock: 11 }],
+    isBestSeller: true,
+    variants: [{ sku: 'ARE-COR-AZ', name: 'Azul', color: 'Azul', stock: 8 }],
   },
   // ── Collares ──
   {
-    slug: 'collar-tejido-miyuki-sol',
-    name: 'Collar Tejido Miyuki Sol',
+    slug: 'collar-capas-luna',
+    name: 'Collar Capas Luna',
     category: 'collares',
-    description: 'Collar elaborado 100 % a mano con mostacilla Miyuki y cierre de acero inoxidable.',
+    description: 'Set de cadenas en capas con dije de luna y piedra aguamarina. Para lucir en capas sin enredos.',
     finish: MetalFinish.DORADO,
-    material: 'Mostacilla Miyuki y acero inoxidable',
+    material: 'Acero inoxidable con baño en oro y cristal',
     price: 48000,
     costPrice: 18000,
-    features: ['Hecho a mano', 'Mostacilla Miyuki', 'Cierre de acero'],
+    features: ['Set en capas', 'Acero inoxidable', 'Resistente al agua'],
     images: [unsplash('photo-1599643478518-a784e5dc4c8f')],
     isNewArrival: true,
-    variants: [{ sku: 'COL-MIY-UN', name: 'Talla única', size: '42 cm', stock: 5 }],
+    variants: [{ sku: 'COL-LUN-UN', name: 'Talla única', size: '40-50 cm', stock: 5 }],
   },
   {
-    slug: 'collar-cadena-eslabones-dorada',
-    name: 'Collar Cadena Eslabones',
+    slug: 'collar-perlas-clasico',
+    name: 'Collar de Perlas Clásico',
     category: 'collares',
-    description: 'Cadena de eslabones tipo grumet en acero titanio con baño en oro por PVD.',
-    finish: MetalFinish.DORADO,
-    material: 'Acero titanio con baño en oro PVD',
-    price: 42000,
-    costPrice: 15000,
-    features: ['Acero titanio', 'Baño PVD', 'Resistente al agua'],
+    description: 'Collar de perlas con broche decorado. Un clásico atemporal que nunca pasa de moda.',
+    finish: MetalFinish.PLATEADO,
+    material: 'Perlas de agua dulce y broche con baño en rodio',
+    price: 85000,
+    compareAtPrice: 98000,
+    costPrice: 38000,
+    features: ['Perlas de agua dulce', 'Broche decorado', 'Incluye estuche'],
     images: [unsplash('photo-1515562141207-7a88fb7ce338')],
     isBestSeller: true,
+    isOnSale: true,
     variants: [
-      { sku: 'COL-ESL-40', name: '40 cm', size: '40 cm', stock: 7 },
-      { sku: 'COL-ESL-45', name: '45 cm', size: '45 cm', stock: 9 },
+      { sku: 'COL-PER-42', name: '42 cm', size: '42 cm', stock: 3 },
+      { sku: 'COL-PER-45', name: '45 cm', size: '45 cm', stock: 2 },
     ],
+  },
+  {
+    slug: 'collar-capas-medalla',
+    name: 'Collar Capas Medalla',
+    category: 'collares',
+    description: 'Tres cadenas de distintos eslabones con medalla dorada. El toque statement para tus outfits.',
+    finish: MetalFinish.DORADO,
+    material: 'Acero titanio con baño en oro PVD',
+    price: 52000,
+    costPrice: 19000,
+    features: ['Acero titanio', 'Baño PVD', 'Resistente al agua'],
+    images: [unsplash('photo-1635767798638-3e25273a8236')],
+    variants: [{ sku: 'COL-MED-UN', name: 'Talla única', size: '40-50 cm', stock: 7 }],
   },
   {
     slug: 'denario-colores',
@@ -373,7 +356,7 @@ const products: SeedProduct[] = [
     price: 22000,
     costPrice: 7000,
     features: ['Sin perforación', 'Acero inoxidable', 'Ajustable'],
-    images: [unsplash('photo-1630019852942-f89202989a59')],
+    images: [],
     isNewArrival: true,
     variants: [{ sku: 'EAR-TRE-DOR', name: 'Dorado', color: 'Dorado', stock: 10 }],
   },
@@ -387,12 +370,23 @@ const products: SeedProduct[] = [
     price: 26000,
     costPrice: 9000,
     features: ['Sin perforación', 'Circonias', 'Hipoalergénico'],
-    images: [unsplash('photo-1635767798638-3e25273a8236')],
+    images: [],
     variants: [
       { sku: 'EAR-CIR-PLA', name: 'Plateado', color: 'Plateado', stock: 6 },
       { sku: 'EAR-CIR-ORS', name: 'Oro rosa', color: 'Oro rosa', stock: 4 },
     ],
   },
+];
+
+/** Productos de ejemplo de versiones anteriores del seed: se archivan (no se borran) */
+const retiredSlugs = [
+  'pulsera-macrame-bano-de-oro',
+  'pulsera-perlas-barrocas',
+  'anillo-alambrismo-cuarzo-verde',
+  'aretes-arracadas-geometricas',
+  'aretes-botanicos-de-arcilla',
+  'collar-tejido-miyuki-sol',
+  'collar-cadena-eslabones-dorada',
 ];
 
 const heroSlides = [
@@ -500,6 +494,11 @@ async function main() {
     }
   }
 
+  await db.product.updateMany({
+    where: { slug: { in: retiredSlugs } },
+    data: { status: ProductStatus.ARCHIVED },
+  });
+
   await db.heroSlide.deleteMany();
   await db.heroSlide.createMany({ data: heroSlides.map((s, i) => ({ ...s, sortOrder: i })) });
 
@@ -515,7 +514,7 @@ async function main() {
 
   const counts = {
     categorías: await db.category.count(),
-    productos: await db.product.count(),
+    productosActivos: await db.product.count({ where: { status: ProductStatus.ACTIVE } }),
     variantes: await db.productVariant.count(),
     slides: await db.heroSlide.count(),
     zonasEnvío: await db.shippingZone.count(),
