@@ -33,3 +33,6 @@ src/generated
 
 # Subidas locales en desarrollo
 /public/uploads
+
+# Configuración local de herramientas
+/.claude

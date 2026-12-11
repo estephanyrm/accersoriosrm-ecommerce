@@ -37,7 +37,7 @@ export const Hero = ({ slides }: { slides: HeroSlideData[] }) => {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="grid md:min-h-[min(78vh,620px)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid md:min-h-[clamp(440px,36vw,560px)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Medios: crossfade */}
         <div className="relative order-1 aspect-[4/3] overflow-hidden md:order-2 md:aspect-auto">
           {slides.map((s, i) => (
@@ -82,9 +82,8 @@ export const Hero = ({ slides }: { slides: HeroSlideData[] }) => {
         <div className="relative order-2 flex items-center md:order-1">
           <div
             key={slide.id}
-            className="w-full px-6 py-10 md:py-16 md:pr-4 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+            className="w-full px-6 py-10 md:py-16 md:pr-4 md:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]"
           >
-            <p className="tagline mb-4 animate-fade-up text-xs text-rm-gold">Accesorios RM</p>
             <h2 className="animate-fade-up text-4xl leading-[1.05] [animation-delay:80ms] sm:text-5xl lg:text-6xl">
               {slide.title}{' '}
               {slide.highlight && <span className="block text-rm-gold italic">{slide.highlight}</span>}

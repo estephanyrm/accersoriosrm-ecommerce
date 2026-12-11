@@ -1,0 +1,6 @@
+Fotos de la página "Sobre nosotros" (/nosotros)
+
+- familia.jpg  → foto de la familia (vertical, idealmente 1200 x 1500 px o más).
+                 Mientras no exista, se usa feria-stand.jpg.
+- ferias/      → fotos de las ferias en formato .jpg o .webp (cuadradas o verticales).
+                 La sección "Nos vemos en ferias" aparece sola cuando hay al menos una foto aquí (máx. 8).

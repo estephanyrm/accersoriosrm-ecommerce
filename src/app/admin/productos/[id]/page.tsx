@@ -1,0 +1,81 @@
+import { ExternalLink } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { PageHeader } from '@/components/admin/PageHeader';
+import { ProductForm } from '@/components/admin/ProductForm';
+import { db } from '@/server/db';
+import { requireStaff } from '@/server/session';
+
+export const metadata: Metadata = { title: 'Editar producto' };
+
+export default async function EditProductPage({ params }: PageProps<'/admin/productos/[id]'>) {
+  const { id } = await params;
+  await requireStaff(undefined, `/admin/productos/${id}`);
+  const [product, categories] = await Promise.all([
+    db.product.findUnique({
+      where: { id },
+      include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } } },
+    }),
+    db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
+  ]);
+  if (!product) notFound();
+
+  const text = (v: string | null) => v ?? '';
+  return (
+    <>
+      <PageHeader
+        title={product.name}
+        description={`Actualizado ${product.updatedAt.toLocaleDateString('es-CO')}`}
+        actions={
+          product.status === 'ACTIVE' && (
+            <Link href={`/producto/${product.slug}`} target="_blank" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+              Ver en la tienda <ExternalLink className="size-3.5" />
+            </Link>
+          )
+        }
+      />
+      <div className="p-6 lg:p-10">
+        <ProductForm
+          key={product.updatedAt.toISOString()}
+          categories={categories}
+          defaultValues={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            description: product.description,
+            categoryId: product.categoryId,
+            status: product.status,
+            finish: product.finish,
+            material: text(product.material),
+            price: String(product.price),
+            compareAtPrice: product.compareAtPrice != null ? String(product.compareAtPrice) : '',
+            costPrice: String(product.costPrice),
+            features: product.features.join('\n'),
+            careInstructions: text(product.careInstructions),
+            sizeGuide: text(product.sizeGuide),
+            deliveryInfo: text(product.deliveryInfo),
+            isBestSeller: product.isBestSeller,
+            isNewArrival: product.isNewArrival,
+            isOnSale: product.isOnSale,
+            seoTitle: text(product.seoTitle),
+            seoDescription: text(product.seoDescription),
+            variants: product.variants.map(v => ({
+              id: v.id,
+              name: v.name,
+              sku: v.sku,
+              size: text(v.size),
+              thickness: text(v.thickness),
+              color: text(v.color),
+              price: v.price != null ? String(v.price) : '',
+              stock: String(v.stock),
+              lowStockThreshold: String(v.lowStockThreshold),
+              isActive: v.isActive,
+            })),
+            media: product.media.map(m => ({ id: m.id, type: m.type, url: m.url, publicId: m.publicId, alt: text(m.alt) })),
+          }}
+        />
+      </div>
+    </>
+  );
+}

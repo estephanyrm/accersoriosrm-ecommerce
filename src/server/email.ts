@@ -10,9 +10,11 @@ const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 const escape = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-async function send(to: string, subject: string, html: string) {
+async function send(to: string, subject: string, html: string, devLink?: string) {
   if (!resend) {
     console.info(`[email] (sin RESEND_API_KEY) → ${to}: ${subject}`);
+    // Solo en desarrollo: muestra el enlace para poder probar el flujo sin correo real
+    if (devLink && env.NODE_ENV !== 'production') console.info(`[email] enlace: ${devLink}`);
     return;
   }
   const { error } = await resend.emails.send({ from: env.EMAIL_FROM, to, subject, html });
@@ -66,6 +68,57 @@ export async function sendPaymentConfirmed(order: OrderWithDetails) {
     layout(
       'Tu pago fue confirmado',
       `<p>Ya estamos preparando tu pedido <strong>${orderLabel(order.number)}</strong> con mucho cariño. Te enviaremos el número de guía cuando lo despachemos.</p>${itemsTable(order)}${button(absoluteUrl(`/pedido/${order.accessToken}`), 'Seguir mi pedido')}`,
+    ),
+  );
+}
+
+export async function sendVerificationEmail(user: { email: string; name: string }, url: string) {
+  await send(
+    user.email,
+    'Confirma tu correo · Accesorios RM',
+    layout(
+      `Hola, ${escape(user.name.split(' ')[0] ?? '')}`,
+      `<p>Confirma tu correo para activar tu cuenta y ver tus pedidos.</p>${button(url, 'Confirmar mi correo')}<p style="font-size:12px;color:#777">Si no creaste esta cuenta, ignora este mensaje.</p>`,
+    ),
+    url,
+  );
+}
+
+export async function sendPasswordResetEmail(user: { email: string; name: string }, url: string) {
+  await send(
+    user.email,
+    'Restablece tu contraseña · Accesorios RM',
+    layout(
+      'Restablece tu contraseña',
+      `<p>Recibimos una solicitud para cambiar tu contraseña. El enlace vence en 1 hora.</p>${button(url, 'Crear nueva contraseña')}<p style="font-size:12px;color:#777">Si no la solicitaste, ignora este mensaje: tu contraseña sigue igual.</p>`,
+    ),
+    url,
+  );
+}
+
+export async function sendOrderShipped(order: OrderWithDetails) {
+  const email = order.customer.email;
+  if (!email) return;
+  await send(
+    email,
+    `Tu pedido ${orderLabel(order.number)} va en camino`,
+    layout(
+      'Tu pedido va en camino',
+      `<p>Despachamos tu pedido <strong>${orderLabel(order.number)}</strong>.</p>
+<p style="background:#F8F4EC;padding:16px;border-radius:8px">Transportadora: <strong>${escape(order.carrier ?? '')}</strong><br>Número de guía: <strong>${escape(order.trackingNumber ?? '')}</strong></p>${button(absoluteUrl(`/pedido/${order.accessToken}`), 'Ver mi pedido')}`,
+    ),
+  );
+}
+
+export async function sendOrderCancelled(order: OrderWithDetails) {
+  const email = order.customer.email;
+  if (!email) return;
+  await send(
+    email,
+    `Pedido ${orderLabel(order.number)} cancelado`,
+    layout(
+      'Tu pedido fue cancelado',
+      `<p>Cancelamos el pedido <strong>${orderLabel(order.number)}</strong>. Si ya habías pagado, nos comunicaremos contigo para el reembolso. ¿Dudas? Escríbenos por WhatsApp.</p>`,
     ),
   );
 }

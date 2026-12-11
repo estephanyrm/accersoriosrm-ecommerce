@@ -2,7 +2,7 @@ import { OrderStatus, PaymentMethod, PaymentStatus } from '@/generated/prisma/cl
 import { STORE } from '@/config/store';
 import { db } from '@/server/db';
 import { env } from '@/server/env';
-import { cancelOrder } from '@/server/orders';
+import { cancelOrder, invalidateOrderProducts } from '@/server/orders';
 
 /**
  * Cancela pedidos sin pagar tras STORE.unpaidOrderHours y libera el inventario reservado.
@@ -29,7 +29,10 @@ export async function GET(request: Request) {
   let cancelled = 0;
   for (const { id } of expired) {
     const ok = await db.$transaction(tx => cancelOrder(tx, id, `Cancelado automáticamente: sin pago en ${STORE.unpaidOrderHours} horas`));
-    if (ok) cancelled += 1;
+    if (ok) {
+      cancelled += 1;
+      await invalidateOrderProducts(id);
+    }
   }
   return Response.json({ ok: true, cancelled });
 }

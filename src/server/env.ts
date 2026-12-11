@@ -6,6 +6,10 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 
+  // Autenticación (Better Auth)
+  BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET debe tener al menos 32 caracteres'),
+  BETTER_AUTH_URL: z.url().optional(),
+
   // Wompi (https://comercios.wompi.co → Desarrolladores)
   WOMPI_PUBLIC_KEY: z.string().startsWith('pub_').optional(),
   WOMPI_PRIVATE_KEY: z.string().startsWith('prv_').optional(),

@@ -8,7 +8,7 @@ import { buildQuote } from '../checkout/pricing';
 import { db } from '../db';
 import { sendOrderReceived } from '../email';
 import { integrations } from '../env';
-import { CheckoutError, createOrder, getOrderByToken, newPaymentReference } from '../orders';
+import { CheckoutError, createOrder, getOrderByToken, invalidateOrderProducts, newPaymentReference } from '../orders';
 import { buildCheckoutUrl } from '../payments/wompi';
 import { rateLimit } from '../rate-limit';
 
@@ -55,6 +55,7 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
 
   try {
     const { order, payment } = await createOrder(parsed.data);
+    await invalidateOrderProducts(order.id);
     const details = await getOrderByToken(order.accessToken);
     if (details) await sendOrderReceived(details);
 

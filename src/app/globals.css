@@ -122,9 +122,12 @@
 @utility container {
   margin-inline: auto;
   padding-inline: 1rem;
-  max-width: 80rem;
-  @media (width >= 64rem) {
+  max-width: 90rem;
+  @media (width >= 48rem) {
     padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 4.5rem;
   }
 }
 
@@ -136,6 +139,10 @@
 }
 
 @layer base {
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-rm-gold) 35%, transparent);
+    color: var(--color-rm-ink);
+  }
   * {
     @apply border-border outline-ring/50;
   }

@@ -29,7 +29,6 @@ export const ValueProposition = () => (
   <section className="bg-rm-navy text-white" aria-labelledby="propuesta">
     <div className="container grid gap-12 py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
       <Reveal>
-        <p className="tagline mb-3 text-xs text-rm-gold-light">Nuestra promesa</p>
         <h2 id="propuesta" className="text-3xl md:text-4xl">
           Joyas pensadas para acompañarte <span className="text-rm-gold-light italic">todos los días</span>
         </h2>

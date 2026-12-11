@@ -1,0 +1,107 @@
+'use server';
+
+import { updateTag } from 'next/cache';
+import { z } from 'zod';
+import { InventoryReason, Prisma } from '@/generated/prisma/client';
+import { productSchema, stockAdjustmentSchema, type ProductInput } from '@/lib/validation/product';
+import { CACHE_TAGS } from '../catalog';
+import { db } from '../db';
+import { assertStaff } from '../session';
+
+export type SaveResult = { ok: true; id: string } | { ok: false; error: string; fieldErrors?: Record<string, string> };
+
+const refreshCatalog = (...slugs: (string | undefined)[]) => {
+  updateTag(CACHE_TAGS.catalog);
+  updateTag(CACHE_TAGS.categories);
+  for (const slug of new Set(slugs.filter(Boolean) as string[])) updateTag(CACHE_TAGS.product(slug));
+};
+
+export async function saveProduct(input: ProductInput): Promise<SaveResult> {
+  const { user } = await assertStaff();
+  const parsed = productSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) fieldErrors[issue.path.join('.')] ??= issue.message;
+    return { ok: false, error: 'Revisa los campos marcados', fieldErrors };
+  }
+  const { id, variants, media, features, ...data } = parsed.data;
+  const productData = { ...data, features: features.split('\n').map(f => f.trim()).filter(Boolean) };
+
+  try {
+    const result = await db.$transaction(async tx => {
+      const previous = id ? await tx.product.findUnique({ where: { id }, select: { slug: true } }) : null;
+      if (id && !previous) throw new Error('Producto no encontrado');
+
+      const product = id
+        ? await tx.product.update({ where: { id }, data: productData })
+        : await tx.product.create({ data: productData });
+
+      // Variantes: actualiza las existentes, crea las nuevas; las quitadas se desactivan si tienen ventas
+      const existing = await tx.productVariant.findMany({
+        where: { productId: product.id },
+        select: { id: true, _count: { select: { orderItems: true } } },
+      });
+      const keep = new Set(variants.filter(v => v.id).map(v => v.id));
+      for (const v of existing.filter(e => !keep.has(e.id))) {
+        if (v._count.orderItems) await tx.productVariant.update({ where: { id: v.id }, data: { isActive: false } });
+        else await tx.productVariant.delete({ where: { id: v.id } });
+      }
+      for (const [sortOrder, { id: variantId, stock, ...v }] of variants.entries()) {
+        if (variantId && existing.some(e => e.id === variantId)) {
+          await tx.productVariant.update({ where: { id: variantId }, data: { ...v, sortOrder } });
+        } else {
+          const created = await tx.productVariant.create({ data: { ...v, sortOrder, stock, productId: product.id } });
+          if (stock > 0)
+            await tx.inventoryMovement.create({
+              data: { variantId: created.id, quantity: stock, reason: InventoryReason.RESTOCK, note: 'Stock inicial', userId: user.id },
+            });
+        }
+      }
+
+      // Medios: reemplaza el orden y elimina los quitados
+      const keepMedia = media.filter(m => m.id).map(m => m.id!);
+      await tx.productMedia.deleteMany({ where: { productId: product.id, id: { notIn: keepMedia } } });
+      for (const [sortOrder, { id: mediaId, ...m }] of media.entries()) {
+        if (mediaId) await tx.productMedia.update({ where: { id: mediaId }, data: { ...m, sortOrder } });
+        else await tx.productMedia.create({ data: { ...m, sortOrder, productId: product.id } });
+      }
+      return { product, previousSlug: previous?.slug };
+    });
+
+    refreshCatalog(result.product.slug, result.previousSlug);
+    return { ok: true, id: result.product.id };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const target = String((error.meta as { target?: unknown })?.target ?? '');
+      return target.includes('sku')
+        ? { ok: false, error: 'Uno de los SKU ya existe en otro producto' }
+        : { ok: false, error: 'Ya existe un producto con esa URL (slug)', fieldErrors: { slug: 'Esta URL ya está en uso' } };
+    }
+    console.error('[admin-products] save', error);
+    return { ok: false, error: error instanceof Error ? error.message : 'No se pudo guardar' };
+  }
+}
+
+/** Ajuste de inventario con trazabilidad (entrada de mercancía, ajuste o devolución) */
+export async function adjustStock(input: z.input<typeof stockAdjustmentSchema>) {
+  const { user } = await assertStaff();
+  const parsed = stockAdjustmentSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Datos inválidos' };
+  const { variantId, quantity, reason, note } = parsed.data;
+
+  try {
+    const variant = await db.$transaction(async tx => {
+      const { count } = await tx.productVariant.updateMany({
+        where: { id: variantId, ...(quantity < 0 && { stock: { gte: -quantity } }) },
+        data: { stock: { increment: quantity } },
+      });
+      if (!count) throw new Error('El stock no puede quedar negativo');
+      await tx.inventoryMovement.create({ data: { variantId, quantity, reason, note, userId: user.id } });
+      return tx.productVariant.findUniqueOrThrow({ where: { id: variantId }, select: { stock: true, product: { select: { slug: true } } } });
+    });
+    refreshCatalog(variant.product.slug);
+    return { ok: true as const, stock: variant.stock };
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : 'No se pudo ajustar' };
+  }
+}

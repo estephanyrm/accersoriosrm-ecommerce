@@ -1,4 +1,5 @@
 import { CategoryGrid } from '@/components/home/CategoryGrid';
+import { CollectionTrio } from '@/components/home/CollectionTrio';
 import { Hero } from '@/components/home/Hero';
 import { InstagramStrip } from '@/components/home/InstagramStrip';
 import { Newsletter } from '@/components/home/Newsletter';
@@ -14,16 +15,16 @@ export default async function HomePage() {
       <h1 className="sr-only">Accesorios RM: bisutería, pulseras, anillos, aretes y collares en Pereira</h1>
       <Hero slides={slides} />
       <CategoryGrid />
-      <ProductShowcase kind="bestSellers" eyebrow="Favoritos" title="Los más vendidos" href="/tienda" />
-      <ValueProposition />
-      <ProductShowcase kind="newArrivals" eyebrow="Recién llegados" title="Novedades" href="/tienda?orden=novedades" />
+      <ProductShowcase kind="bestSellers" title="Los más vendidos" href="/tienda" />
+      <CollectionTrio />
+      <ProductShowcase kind="newArrivals" title="Novedades" href="/tienda?orden=novedades" />
       <ProductShowcase
         kind="onSale"
-        eyebrow="Por tiempo limitado"
         title="Ofertas de temporada"
         href="/tienda"
         className="bg-rm-sand/50"
       />
+      <ValueProposition />
       <Newsletter />
       <InstagramStrip />
     </main>

@@ -13,9 +13,8 @@ const posts = [
 ];
 
 export const InstagramStrip = () => (
-  <section className="pb-4" aria-labelledby="instagram">
+  <section aria-labelledby="instagram">
     <Reveal className="container mb-8 text-center">
-      <p className="tagline mb-2 text-xs text-rm-gold">Síguenos</p>
       <h2 id="instagram" className="text-3xl md:text-4xl">
         <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="hover:text-rm-gold">
           @accesoriosrm24
