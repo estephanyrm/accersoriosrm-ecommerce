@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import { revalidateTag } from 'next/cache';
 import {
   AcquisitionSource,
   InventoryReason,
@@ -9,6 +10,7 @@ import {
   type Prisma,
 } from '@/generated/prisma/client';
 import { toE164, type CheckoutData } from '@/lib/validation/checkout';
+import { CACHE_TAGS } from './catalog';
 import { buildQuote } from './checkout/pricing';
 import { db } from './db';
 
@@ -237,3 +239,11 @@ export async function getOrderByToken(token: string) {
   });
 }
 export type OrderWithDetails = NonNullable<Awaited<ReturnType<typeof getOrderByToken>>>;
+
+/** Refresca el stock mostrado en la tienda para los productos de un pedido */
+export async function invalidateOrderProducts(orderId: string) {
+  const items = await db.orderItem.findMany({ where: { orderId }, select: { product: { select: { slug: true } } } });
+  for (const slug of new Set(items.map(i => i.product?.slug).filter(Boolean) as string[]))
+    revalidateTag(CACHE_TAGS.product(slug), { expire: 0 });
+  revalidateTag(CACHE_TAGS.catalog, 'max');
+}
