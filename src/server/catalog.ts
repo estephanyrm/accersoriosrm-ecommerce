@@ -1,0 +1,244 @@
+import 'server-only';
+import { cacheLife, cacheTag } from 'next/cache';
+import type { Prisma } from '@/generated/prisma/client';
+import { MetalFinish, ProductStatus } from '@/generated/prisma/client';
+import type { CatalogFilters, ProductCardData } from '@/lib/catalog';
+import { db } from './db';
+
+/** Etiquetas de caché: el panel de administración las invalida al guardar cambios */
+export const CACHE_TAGS = {
+  catalog: 'catalog',
+  categories: 'categories',
+  product: (slug: string) => `product:${slug}`,
+  hero: 'hero',
+} as const;
+
+const cardSelect = {
+  id: true,
+  slug: true,
+  name: true,
+  price: true,
+  compareAtPrice: true,
+  isNewArrival: true,
+  isOnSale: true,
+  category: { select: { name: true } },
+  media: { where: { type: 'IMAGE' }, orderBy: { sortOrder: 'asc' }, take: 2, select: { url: true, alt: true } },
+  variants: {
+    where: { isActive: true },
+    orderBy: { sortOrder: 'asc' },
+    select: { id: true, price: true, stock: true },
+  },
+} satisfies Prisma.ProductSelect;
+
+type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
+
+const toCard = (p: CardRow): ProductCardData => {
+  const prices = p.variants.map(v => v.price ?? p.price);
+  const minPrice = prices.length ? Math.min(...prices) : p.price;
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    price: minPrice,
+    compareAtPrice: p.compareAtPrice,
+    hasPriceRange: new Set(prices).size > 1,
+    images: p.media.map(m => ({ url: m.url, alt: m.alt ?? p.name })),
+    categoryName: p.category.name,
+    isNewArrival: p.isNewArrival,
+    isOnSale: p.isOnSale || (p.compareAtPrice ?? 0) > minPrice,
+    inStock: p.variants.some(v => v.stock > 0),
+    defaultVariantId: p.variants.length === 1 ? p.variants[0].id : null,
+  };
+};
+
+const publishedWhere = { status: ProductStatus.ACTIVE, category: { isActive: true } } satisfies Prisma.ProductWhereInput;
+
+export async function getCategories() {
+  'use cache';
+  cacheLife('days');
+  cacheTag(CACHE_TAGS.categories);
+
+  return db.category.findMany({
+    where: { isActive: true },
+    orderBy: { sortOrder: 'asc' },
+    select: { id: true, slug: true, name: true, description: true, image: true, seoTitle: true, seoDescription: true },
+  });
+}
+
+export async function getCategoryBySlug(slug: string) {
+  const categories = await getCategories();
+  return categories.find(c => c.slug === slug) ?? null;
+}
+
+export async function getProducts({
+  categorySlug,
+  filters = {},
+}: {
+  categorySlug?: string;
+  filters?: CatalogFilters;
+}) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const where: Prisma.ProductWhereInput = {
+    ...publishedWhere,
+    ...(categorySlug && { category: { slug: categorySlug, isActive: true } }),
+    ...(filters.acabado?.length && { finish: { in: filters.acabado as MetalFinish[] } }),
+    ...((filters.min !== undefined || filters.max !== undefined) && {
+      price: { gte: filters.min, lte: filters.max },
+    }),
+    ...(filters.stock && { variants: { some: { isActive: true, stock: { gt: 0 } } } }),
+  };
+
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] =
+    filters.orden === 'precio-asc'
+      ? [{ price: 'asc' }]
+      : filters.orden === 'precio-desc'
+        ? [{ price: 'desc' }]
+        : filters.orden === 'novedades'
+          ? [{ createdAt: 'desc' }]
+          : [{ isBestSeller: 'desc' }, { isNewArrival: 'desc' }, { createdAt: 'desc' }];
+
+  const rows = await db.product.findMany({ where, orderBy, select: cardSelect });
+  return rows.map(toCard);
+}
+
+export async function getPriceBounds(categorySlug?: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const { _min, _max } = await db.product.aggregate({
+    where: { ...publishedWhere, ...(categorySlug && { category: { slug: categorySlug } }) },
+    _min: { price: true },
+    _max: { price: true },
+  });
+  return { min: _min.price ?? 0, max: _max.price ?? 0 };
+}
+
+export type Showcase = 'bestSellers' | 'newArrivals' | 'onSale';
+
+export async function getShowcase(kind: Showcase, take = 8) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const flag = { bestSellers: 'isBestSeller', newArrivals: 'isNewArrival', onSale: 'isOnSale' }[kind];
+  const rows = await db.product.findMany({
+    where: { ...publishedWhere, [flag]: true },
+    orderBy: { updatedAt: 'desc' },
+    take,
+    select: cardSelect,
+  });
+  return rows.map(toCard);
+}
+
+export async function getPublishedProductSlugs() {
+  return db.product.findMany({
+    where: publishedWhere,
+    select: { slug: true, updatedAt: true, category: { select: { slug: true } } },
+  });
+}
+
+export async function getProductBySlug(slug: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.product(slug));
+
+  const product = await db.product.findFirst({
+    where: { slug, ...publishedWhere },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      description: true,
+      finish: true,
+      material: true,
+      price: true,
+      compareAtPrice: true,
+      features: true,
+      careInstructions: true,
+      sizeGuide: true,
+      deliveryInfo: true,
+      isNewArrival: true,
+      seoTitle: true,
+      seoDescription: true,
+      categoryId: true,
+      category: { select: { name: true, slug: true } },
+      media: { orderBy: { sortOrder: 'asc' }, select: { id: true, type: true, url: true, alt: true } },
+      variants: {
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+        select: { id: true, sku: true, name: true, size: true, thickness: true, color: true, price: true, stock: true },
+      },
+    },
+  });
+  if (!product) return null;
+
+  return {
+    ...product,
+    variants: product.variants.map(v => ({ ...v, price: v.price ?? product.price })),
+  };
+}
+
+export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
+
+export async function getRelatedProducts(categoryId: string, excludeId: string, take = 4) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const rows = await db.product.findMany({
+    where: { ...publishedWhere, categoryId, id: { not: excludeId } },
+    orderBy: [{ isBestSeller: 'desc' }, { createdAt: 'desc' }],
+    take,
+    select: cardSelect,
+  });
+  return rows.map(toCard);
+}
+
+/** Búsqueda predictiva (no se cachea: depende del texto escrito) */
+export async function searchProducts(query: string, take = 6) {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const rows = await db.product.findMany({
+    where: {
+      ...publishedWhere,
+      OR: [
+        { name: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+        { material: { contains: q, mode: 'insensitive' } },
+        { category: { name: { contains: q, mode: 'insensitive' } } },
+      ],
+    },
+    orderBy: [{ isBestSeller: 'desc' }, { name: 'asc' }],
+    take,
+    select: cardSelect,
+  });
+  return rows.map(toCard);
+}
+
+export async function getHeroSlides() {
+  'use cache';
+  cacheLife('days');
+  cacheTag(CACHE_TAGS.hero);
+
+  return db.heroSlide.findMany({
+    where: { isActive: true },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      id: true,
+      title: true,
+      highlight: true,
+      subtitle: true,
+      ctaLabel: true,
+      ctaHref: true,
+      mediaType: true,
+      mediaUrl: true,
+      posterUrl: true,
+    },
+  });
+}
+
+export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];

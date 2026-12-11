@@ -1,0 +1,540 @@
+// Accesorios RM — modelo de datos
+// Montos en pesos colombianos (COP) como enteros, sin decimales.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Autenticación (Better Auth) y roles del backoffice (PRD §4.1)
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  OPERATOR
+  CUSTOMER
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(CUSTOMER)
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions        Session[]
+  accounts        Account[]
+  customer        Customer?
+  ordersCreated   Order[]              @relation("OrderCreatedBy")
+  statusChanges   OrderStatusHistory[]
+  inventoryMoves  InventoryMovement[]
+  expensesCreated Expense[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catálogo y bodega (PRD §3.3, §4.2)
+// ─────────────────────────────────────────────────────────────
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum MetalFinish {
+  DORADO
+  PLATEADO
+  ORO_ROSA
+  MIXTO
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+model Category {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String?
+  image          String?
+  seoTitle       String?
+  seoDescription String?
+  sortOrder      Int       @default(0)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  products       Product[]
+}
+
+model Product {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  description      String
+  categoryId       String
+  category         Category      @relation(fields: [categoryId], references: [id])
+  status           ProductStatus @default(DRAFT)
+  finish           MetalFinish   @default(DORADO)
+  material         String?
+  /// Precio de venta al público por defecto (las variantes pueden sobrescribirlo)
+  price            Int
+  /// Precio anterior para mostrar oferta
+  compareAtPrice   Int?
+  /// Costo base, para margen bruto unitario (PRD §6.3)
+  costPrice        Int           @default(0)
+  features         String[]
+  careInstructions String?
+  sizeGuide        String?
+  deliveryInfo     String?
+  /// Vitrinas configurables de la home (PRD §3.2)
+  isBestSeller     Boolean       @default(false)
+  isNewArrival     Boolean       @default(false)
+  isOnSale         Boolean       @default(false)
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  media      ProductMedia[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+
+  @@index([categoryId, status])
+  @@index([status, createdAt])
+}
+
+model ProductMedia {
+  id        String    @id @default(cuid())
+  productId String
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      MediaType @default(IMAGE)
+  url       String
+  /// Identificador en Cloudinary, para poder borrar el archivo
+  publicId  String?
+  alt       String?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model ProductVariant {
+  id                String              @id @default(cuid())
+  productId         String
+  product           Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String              @unique
+  /// Etiqueta legible, p. ej. "Talla 7 · Dorado"
+  name              String
+  size              String?
+  thickness         String?
+  color             String?
+  /// Si es null se usa el precio del producto
+  price             Int?
+  stock             Int                 @default(0)
+  /// Umbral de stock crítico (PRD §4.2)
+  lowStockThreshold Int                 @default(3)
+  isActive          Boolean             @default(true)
+  sortOrder         Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  orderItems        OrderItem[]
+  movements         InventoryMovement[]
+
+  @@index([productId])
+}
+
+enum InventoryReason {
+  RESTOCK
+  SALE
+  MANUAL_ADJUSTMENT
+  RETURN
+  CANCELLATION
+}
+
+model InventoryMovement {
+  id        String          @id @default(cuid())
+  variantId String
+  variant   ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  /// Positivo entra, negativo sale
+  quantity  Int
+  reason    InventoryReason
+  note      String?
+  orderId   String?
+  order     Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  userId    String?
+  user      User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime        @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Contenido administrable (hero, banners) (PRD §4.2)
+// ─────────────────────────────────────────────────────────────
+
+model HeroSlide {
+  id        String    @id @default(cuid())
+  title     String
+  highlight String?
+  subtitle  String?
+  ctaLabel  String?
+  ctaHref   String?
+  mediaType MediaType @default(IMAGE)
+  mediaUrl  String
+  /// Imagen de respaldo para videos (poster)
+  posterUrl String?
+  publicId  String?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────
+// CRM (PRD §5.1)
+// ─────────────────────────────────────────────────────────────
+
+enum AcquisitionSource {
+  WEB_CHECKOUT
+  NEWSLETTER
+  ASSISTED_SALE
+  WHATSAPP
+  INSTAGRAM
+  FAIR
+}
+
+model Customer {
+  id                     String            @id @default(cuid())
+  userId                 String?           @unique
+  user                   User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName               String?
+  email                  String?           @unique
+  /// WhatsApp en formato E.164 (+57...)
+  phone                  String?
+  birthday               DateTime?         @db.Date
+  documentId             String?
+  source                 AcquisitionSource @default(WEB_CHECKOUT)
+  acceptsMarketing       Boolean           @default(false)
+  newsletterSubscribedAt DateTime?
+  /// Aceptación de la política de tratamiento de datos (Habeas Data)
+  dataPolicyAcceptedAt   DateTime?
+  notes                  String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  addresses Address[]
+  orders    Order[]
+
+  @@index([phone])
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label      String?
+  fullName   String
+  phone      String
+  department String
+  city       String
+  line1      String
+  line2      String?
+  notes      String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([customerId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Envíos y cupones (PRD §3.4)
+// ─────────────────────────────────────────────────────────────
+
+model ShippingZone {
+  id            String   @id @default(cuid())
+  department    String
+  /// null = tarifa para todo el departamento
+  city          String?
+  price         Int
+  /// Envío gratis desde este subtotal (opcional)
+  freeFrom      Int?
+  estimatedDays String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([department, city])
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}
+
+model Coupon {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  description    String?
+  type           CouponType
+  /// Porcentaje (1-100) o monto en COP; ignorado en FREE_SHIPPING
+  value          Int        @default(0)
+  minSubtotal    Int        @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  usageLimit     Int?
+  usageCount     Int        @default(0)
+  /// Solo para la primera compra del cliente
+  firstOrderOnly Boolean    @default(false)
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  orders         Order[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// Pedidos, pagos y logística (PRD §3.4, §4.3, §6.1)
+// ─────────────────────────────────────────────────────────────
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum SalesChannel {
+  WEB
+  WHATSAPP
+  INSTAGRAM
+  IN_STORE
+  FAIR
+}
+
+enum PaymentMethod {
+  WOMPI
+  MERCADO_PAGO
+  PAYU
+  BANK_TRANSFER
+  NEQUI
+  DAVIPLATA
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  /// Número visible para el cliente (RM-1001…)
+  number          Int           @unique @default(autoincrement())
+  /// Token privado para que el cliente consulte su pedido sin iniciar sesión
+  accessToken     String        @unique
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  channel         SalesChannel  @default(WEB)
+  status          OrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod   PaymentMethod
+  subtotal        Int
+  discount        Int           @default(0)
+  shippingCost    Int           @default(0)
+  total           Int
+  couponId        String?
+  coupon          Coupon?       @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode      String?
+  /// Comprobante subido por el cliente (transferencia, Nequi, Daviplata)
+  paymentProofUrl String?
+
+  // Datos de envío (copia al momento de la compra)
+  shippingName       String?
+  shippingPhone      String?
+  shippingDepartment String?
+  shippingCity       String?
+  shippingLine1      String?
+  shippingLine2      String?
+  shippingNotes      String?
+
+  carrier        String?
+  trackingNumber String?
+  customerNote   String?
+  internalNote   String?
+
+  createdById String?
+  createdBy   User?   @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  paidAt      DateTime?
+  shippedAt   DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items              OrderItem[]
+  payments           Payment[]
+  statusHistory      OrderStatusHistory[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([channel, createdAt])
+}
+
+model OrderItem {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productName String
+  variantName String?
+  sku         String?
+  imageUrl    String?
+  unitPrice   Int
+  /// Costo al momento de la venta, para margen
+  unitCost    Int             @default(0)
+  quantity    Int
+  total       Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  /// Referencia única enviada a la pasarela (p. ej. RM-1001-ab12cd)
+  reference   String?       @unique
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method      PaymentMethod
+  status      PaymentStatus @default(PENDING)
+  amount      Int
+  /// Referencia/ID de la transacción en la pasarela
+  providerRef String?       @unique
+  /// Comisión cobrada por la pasarela (se lleva a egresos)
+  fee         Int           @default(0)
+  raw         Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Finanzas: egresos (PRD §6.2)
+// ─────────────────────────────────────────────────────────────
+
+enum ExpenseCategory {
+  INVENTORY
+  PACKAGING
+  ADVERTISING
+  SHIPPING
+  PAYMENT_FEES
+  SOFTWARE
+  OTHER
+}
+
+model Expense {
+  id              String          @id @default(cuid())
+  category        ExpenseCategory
+  description     String
+  amount          Int
+  date            DateTime        @db.Date
+  supplier        String?
+  /// Cuenta de origen (Bancolombia, Nequi, efectivo…)
+  sourceAccount   String?
+  receiptUrl      String?
+  receiptPublicId String?
+  createdById     String?
+  createdBy       User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([date])
+  @@index([category, date])
+}

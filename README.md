@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Accesorios RM — Tienda online
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda de bisutería (pulseras, anillos, aretes, collares y earcuffs) de Accesorios RM, Pereira.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Next.js 16** (App Router) como aplicación completa: tienda, API y panel de administración
+- **TypeScript**, **Tailwind CSS 4**
+- Previsto: shadcn/ui, Zustand, React Hook Form + Zod, Prisma + PostgreSQL (Neon), Better Auth, Wompi, Cloudinary, Resend, Sentry, Vitest + Playwright, despliegue en Vercel
 
-## React Compiler
+## Requisitos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js 20.9 o superior
+- Docker (para PostgreSQL local)
 
-## Expanding the ESLint configuration
+## Primeros pasos
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env   # variables de entorno locales
+npm run db:up          # levanta PostgreSQL en Docker (puerto 5442)
+npm run db:migrate     # aplica las migraciones
+npm run db:seed        # carga datos de ejemplo
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm install        # instalar dependencias
+npm run dev        # servidor de desarrollo en http://localhost:3000
+npm run build      # build de producción
+npm run start      # servir el build de producción
+npm run lint       # ESLint
+npm run typecheck  # comprobar tipos con TypeScript
+npm run db:studio  # explorar la base de datos con Prisma Studio
+npm run db:reset   # borrar la base local, migrar y volver a cargar el seed
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura
 
+```
+src/
+  app/          # rutas (App Router): /, /anillos, /aretes, /collares, /earcuffs, /pulseras, /nosotros
+  components/   # componentes compartidos (shared) y de la home (home)
+  constants/    # enlaces de navegación y redes sociales
+  generated/    # cliente de Prisma (generado, no se versiona)
+  server/       # código solo de servidor (acceso a datos)
+prisma/         # esquema, migraciones y seed
+public/img/     # logo, banners e imágenes de ejemplo (instagram/)
 ```

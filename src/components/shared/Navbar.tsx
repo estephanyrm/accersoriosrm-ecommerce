@@ -1,58 +1,51 @@
-import { Link, NavLink } from "react-router-dom";
-import { navbarLinks } from "../../constants/links";
-import {
-	HiOutlineSearch,
-	HiOutlineShoppingBag,
-} from 'react-icons/hi';
-import { FaBarsStaggered } from 'react-icons/fa6';
-import { Logo } from "./Logo";
+'use client';
+
+import { User } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { CartTrigger } from '@/components/cart/CartDrawer';
+import { cn } from '@/lib/utils';
+import { Logo } from './Logo';
+import { MobileMenu } from './MobileMenu';
+import { NavLinks } from './NavLinks';
+import { SearchDialog } from './SearchDialog';
+
+const iconButton =
+  'relative grid size-10 place-items-center rounded-full transition-colors hover:bg-rm-sand hover:text-rm-navy';
 
 export const Navbar = () => {
-    return (
-    <header className='bg-rm-white text-black py-4 flex items-center justify-between px-5 border-b border-slate-200 lg:px-12'>
-        <Logo />
-        <nav className='space-x-5 hidden md:flex'>
-            {
-                navbarLinks.map(link => (
-                    <NavLink 
-                        key={link.id}
-                        to={link.href}
-                        className={({ isActive }) =>
-							`${
-								isActive ? 'text-rm-gold underline' : ''
-							} transition-all duration-300 font-medium hover:text-rm-gold `
-						}
-                    >
-                        {link.title}
-                    </NavLink>
-                ))
-            }
-        </nav>
-        <div className='flex gap-5 items-center'>
-				<button>
-					<HiOutlineSearch size={25} />
-				</button>
+  const [scrolled, setScrolled] = useState(false);
 
-				<div className='relative'>
-					{/* User Nav */}
-					<Link
-						to='/account'
-						className='border-2 border-slate-700 w-9 h-9 rounded-full grid place-items-center text-lg font-bold'
-					>
-						R
-					</Link>
-				</div>
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-				<button className='relative'>
-					<span className='absolute -bottom-2 -right-2 w-5 h-5 grid place-items-center bg-black text-white text-xs rounded-full'>
-						0
-					</span>
-					<HiOutlineShoppingBag size={25} />
-				</button>
-			</div>
-
-			<button className='md:hidden'>
-				<FaBarsStaggered size={25} />
-			</button>
-    </header>);
-}
+  return (
+    <header
+      className={cn(
+        'sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-elegant',
+        scrolled
+          ? 'bg-rm-cream/75 shadow-[0_8px_30px_-12px_rgb(20_25_35/0.18)] backdrop-blur-md'
+          : 'bg-rm-cream',
+      )}
+    >
+      <div className="container flex h-18 items-center justify-between gap-4 md:h-20">
+        <div className="flex items-center gap-1">
+          <MobileMenu />
+          <Logo />
+        </div>
+        <NavLinks />
+        <div className="flex items-center gap-1">
+          <SearchDialog triggerClassName={iconButton} />
+          <Link href="/cuenta" className={iconButton} aria-label="Mi cuenta">
+            <User className="size-5" />
+          </Link>
+          <CartTrigger className={iconButton} />
+        </div>
+      </div>
+    </header>
+  );
+};
