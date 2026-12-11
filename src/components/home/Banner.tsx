@@ -1,13 +1,11 @@
-import { useState, useEffect } from 'react';
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+
+const images = ['/img/banner1.jpg', '/img/banner2.jpg', '/img/banner3.jpg', '/img/banner4.jpg'];
 
 export const Banner = () => {
-  const images = [
-    "/img/banner1.jpg",
-    "/img/banner2.jpg",
-    "/img/banner3.jpg",
-    "/img/banner4.jpg"
-  ];
-
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Cambiar de imagen automáticamente cada 4 segundos
@@ -16,7 +14,7 @@ export const Banner = () => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [images.length]);
+  }, []);
 
   const prevSlide = () => {
     setCurrentIndex((prevIndex) => (prevIndex === 0 ? images.length - 1 : prevIndex - 1));
@@ -38,10 +36,13 @@ export const Banner = () => {
                 index === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'
               }`}
             >
-              <img 
-                src={img} 
-                className="absolute block w-full h-full object-cover -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" 
-                alt={`Slide ${index + 1}`} 
+              <Image
+                src={img}
+                alt={`Accesorios RM, imagen ${index + 1}`}
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className="object-cover"
               />
             </div>
           ))}
@@ -55,7 +56,7 @@ export const Banner = () => {
               type="button" 
               className={`w-3 h-3 rounded-full ${index === currentIndex ? 'bg-white' : 'bg-white/50'}`} 
               onClick={() => setCurrentIndex(index)}
-              aria-label={`Slide ${index + 1}`}
+              aria-label={`Ir a la imagen ${index + 1}`}
             ></button>
           ))}
         </div>
@@ -70,7 +71,7 @@ export const Banner = () => {
             <svg className="w-5 h-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m15 19-7-7 7-7"/>
             </svg>
-            <span className="sr-only">Previous</span>
+            <span className="sr-only">Anterior</span>
           </span>
         </button>
         <button 
@@ -82,7 +83,7 @@ export const Banner = () => {
             <svg className="w-5 h-5 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m9 5 7 7-7 7"/>
             </svg>
-            <span className="sr-only">Next</span>
+            <span className="sr-only">Siguiente</span>
           </span>
         </button>
       </div>
