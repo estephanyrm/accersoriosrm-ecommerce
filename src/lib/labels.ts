@@ -1,0 +1,56 @@
+import type { OrderStatus, PaymentMethod, PaymentStatus, Role, SalesChannel } from '@/generated/prisma/enums';
+
+export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: string }> = {
+  PENDING_PAYMENT: { label: 'Pendiente de pago', tone: 'bg-amber-100 text-amber-900' },
+  PAID: { label: 'Pagado', tone: 'bg-emerald-100 text-emerald-900' },
+  PREPARING: { label: 'En preparación', tone: 'bg-sky-100 text-sky-900' },
+  SHIPPED: { label: 'Enviado', tone: 'bg-indigo-100 text-indigo-900' },
+  DELIVERED: { label: 'Entregado', tone: 'bg-rm-navy text-white' },
+  CANCELLED: { label: 'Cancelado', tone: 'bg-red-100 text-red-900' },
+};
+
+/** Transiciones permitidas en el flujo de pedidos (PRD §4.3) */
+export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  PENDING_PAYMENT: ['PAID', 'CANCELLED'],
+  PAID: ['PREPARING', 'CANCELLED'],
+  PREPARING: ['SHIPPED', 'CANCELLED'],
+  SHIPPED: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+};
+
+export const PAYMENT_METHOD: Record<PaymentMethod, string> = {
+  WOMPI: 'Wompi (en línea)',
+  MERCADO_PAGO: 'Mercado Pago',
+  PAYU: 'PayU',
+  BANK_TRANSFER: 'Transferencia',
+  NEQUI: 'Nequi',
+  DAVIPLATA: 'Daviplata',
+  CASH: 'Efectivo',
+};
+
+export const PAYMENT_STATUS: Record<PaymentStatus, string> = {
+  PENDING: 'Pendiente',
+  APPROVED: 'Aprobado',
+  DECLINED: 'Rechazado',
+  VOIDED: 'Anulado',
+  ERROR: 'Error',
+};
+
+export const SALES_CHANNEL: Record<SalesChannel, string> = {
+  WEB: 'Tienda web',
+  WHATSAPP: 'WhatsApp',
+  INSTAGRAM: 'Instagram',
+  IN_STORE: 'Punto físico',
+  FAIR: 'Feria',
+};
+
+export const ROLE: Record<Role, string> = {
+  SUPER_ADMIN: 'Super administrador',
+  OPERATOR: 'Operador',
+  CUSTOMER: 'Cliente',
+};
+
+/** Evita redirecciones abiertas: solo rutas internas */
+export const safeNext = (next: string | null | undefined, fallback: string) =>
+  next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;

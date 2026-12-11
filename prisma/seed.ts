@@ -8,11 +8,14 @@
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { hashPassword } from 'better-auth/crypto';
+import { randomUUID } from 'node:crypto';
 import {
   CouponType,
   MetalFinish,
   PrismaClient,
   ProductStatus,
+  Role,
 } from '../src/generated/prisma/client';
 
 const db = new PrismaClient({
@@ -459,7 +462,34 @@ const coupons = [
   },
 ];
 
+/** Super administrador inicial (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD). No cambia la contraseña si ya existe. */
+async function seedAdmin() {
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.warn('SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD no definidos: no se crea el administrador.');
+    return;
+  }
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    if (existing.role !== Role.SUPER_ADMIN) await db.user.update({ where: { id: existing.id }, data: { role: Role.SUPER_ADMIN } });
+    return;
+  }
+  const id = randomUUID();
+  await db.user.create({
+    data: {
+      id,
+      name: 'Administrador',
+      email,
+      emailVerified: true,
+      role: Role.SUPER_ADMIN,
+      accounts: { create: { id: randomUUID(), accountId: id, providerId: 'credential', password: await hashPassword(password) } },
+    },
+  });
+}
+
 async function main() {
+  await seedAdmin();
   const categoryIds = new Map<string, string>();
   for (const c of categories) {
     const row = await db.category.upsert({ where: { slug: c.slug }, update: c, create: c });
@@ -519,6 +549,7 @@ async function main() {
     slides: await db.heroSlide.count(),
     zonasEnvío: await db.shippingZone.count(),
     cupones: await db.coupon.count(),
+    equipo: await db.user.count({ where: { role: { in: [Role.SUPER_ADMIN, Role.OPERATOR] } } }),
   };
   console.log('Seed completado:', counts);
 }
