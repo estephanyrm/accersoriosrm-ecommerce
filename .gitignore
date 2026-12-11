@@ -30,3 +30,6 @@ dist-ssr
 *.sln
 *.sw?
 src/generated
+
+# Subidas locales en desarrollo
+/public/uploads

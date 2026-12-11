@@ -3,14 +3,21 @@
 import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { navbarLinks, socialLinks } from '@/constants/links';
 import { cn } from '@/lib/utils';
 import { isLinkActive } from './NavLinks';
 
-export const MobileMenu = () => {
-  const pathname = usePathname();
+export const MobileMenu = () => (
+  <Suspense fallback={<Menu_ pathname="" />}>
+    <CurrentMenu />
+  </Suspense>
+);
+
+const CurrentMenu = () => <Menu_ pathname={usePathname()} />;
+
+const Menu_ = ({ pathname }: { pathname: string }) => {
   const [open, setOpen] = useState(false);
 
   return (
