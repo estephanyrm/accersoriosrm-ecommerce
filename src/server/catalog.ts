@@ -218,3 +218,27 @@ export async function searchProducts(query: string, take = 6) {
   });
   return rows.map(toCard);
 }
+
+export async function getHeroSlides() {
+  'use cache';
+  cacheLife('days');
+  cacheTag(CACHE_TAGS.hero);
+
+  return db.heroSlide.findMany({
+    where: { isActive: true },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      id: true,
+      title: true,
+      highlight: true,
+      subtitle: true,
+      ctaLabel: true,
+      ctaHref: true,
+      mediaType: true,
+      mediaUrl: true,
+      posterUrl: true,
+    },
+  });
+}
+
+export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];

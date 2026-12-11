@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { Alex_Brush, Inter, Playfair_Display } from 'next/font/google';
+import { CartDrawer } from '@/components/cart/CartDrawer';
+import { CartHydration } from '@/components/cart/CartHydration';
 import { Footer } from '@/components/shared/Footer';
 import { Navbar } from '@/components/shared/Navbar';
+import { Toaster } from '@/components/ui/sonner';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -34,6 +37,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <Footer />
         </div>
+        <CartDrawer />
+        <CartHydration />
+        <Toaster />
       </body>
     </html>
   );
