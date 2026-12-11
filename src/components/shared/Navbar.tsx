@@ -1,8 +1,9 @@
 'use client';
 
-import { ShoppingBag, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { CartTrigger } from '@/components/cart/CartDrawer';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
@@ -42,9 +43,7 @@ export const Navbar = () => {
           <Link href="/cuenta" className={iconButton} aria-label="Mi cuenta">
             <User className="size-5" />
           </Link>
-          <button type="button" className={iconButton} aria-label="Abrir carrito">
-            <ShoppingBag className="size-5" />
-          </button>
+          <CartTrigger className={iconButton} />
         </div>
       </div>
     </header>

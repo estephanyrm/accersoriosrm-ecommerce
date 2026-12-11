@@ -8,7 +8,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
-      position="top-center"
+      position="bottom-center"
       className="toaster group"
       icons={{
         success: (

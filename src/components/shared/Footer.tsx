@@ -14,7 +14,7 @@ export const Footer = async () => {
   const year = await getCurrentYear();
 
   return (
-    <footer className="mt-16 bg-rm-ink text-white/80">
+    <footer className="bg-rm-ink text-white/80">
       <div className="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4 text-white">
           <Logo inverted />
