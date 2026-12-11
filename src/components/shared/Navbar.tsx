@@ -1,40 +1,53 @@
+'use client';
+
+import { Search, ShoppingBag, User } from 'lucide-react';
 import Link from 'next/link';
-import { FaBarsStaggered } from 'react-icons/fa6';
-import { HiOutlineSearch, HiOutlineShoppingBag } from 'react-icons/hi';
+import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
+import { MobileMenu } from './MobileMenu';
 import { NavLinks } from './NavLinks';
 
+const iconButton =
+  'relative grid size-10 place-items-center rounded-full transition-colors hover:bg-rm-sand hover:text-rm-navy';
+
 export const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="flex items-center justify-between border-b border-slate-200 bg-rm-white px-5 py-4 text-black lg:px-12">
-      <Logo />
-      <NavLinks />
-      <div className="flex items-center gap-5">
-        <button type="button" aria-label="Buscar">
-          <HiOutlineSearch size={25} />
-        </button>
-
-        <div className="relative">
-          <Link
-            href="/account"
-            aria-label="Mi cuenta"
-            className="grid h-9 w-9 place-items-center rounded-full border-2 border-slate-700 text-lg font-bold"
-          >
-            R
-          </Link>
+    <header
+      className={cn(
+        'sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-elegant',
+        scrolled
+          ? 'bg-rm-cream/75 shadow-[0_8px_30px_-12px_rgb(20_25_35/0.18)] backdrop-blur-md'
+          : 'bg-rm-cream',
+      )}
+    >
+      <div className="container flex h-18 items-center justify-between gap-4 md:h-20">
+        <div className="flex items-center gap-1">
+          <MobileMenu />
+          <Logo />
         </div>
-
-        <button type="button" className="relative" aria-label="Carrito de compras">
-          <span className="absolute -right-2 -bottom-2 grid h-5 w-5 place-items-center rounded-full bg-black text-xs text-white">
-            0
-          </span>
-          <HiOutlineShoppingBag size={25} />
-        </button>
+        <NavLinks />
+        <div className="flex items-center gap-1">
+          <button type="button" className={iconButton} aria-label="Buscar">
+            <Search className="size-5" />
+          </button>
+          <Link href="/cuenta" className={iconButton} aria-label="Mi cuenta">
+            <User className="size-5" />
+          </Link>
+          <button type="button" className={iconButton} aria-label="Abrir carrito">
+            <ShoppingBag className="size-5" />
+          </button>
+        </div>
       </div>
-
-      <button type="button" className="md:hidden" aria-label="Abrir menú">
-        <FaBarsStaggered size={25} />
-      </button>
     </header>
   );
 };
