@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import { Alex_Brush } from 'next/font/google';
+import { Alex_Brush, Inter, Playfair_Display } from 'next/font/google';
 import { Footer } from '@/components/shared/Footer';
 import { Navbar } from '@/components/shared/Navbar';
 import './globals.css';
 
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+const playfair = Playfair_Display({ subsets: ['latin'], display: 'swap', variable: '--font-playfair' });
 const alexBrush = Alex_Brush({
   weight: '400',
   subsets: ['latin'],
@@ -22,8 +24,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={alexBrush.variable}>
-      <body className="bg-rm-cream text-rm-charcoal font-serif">
+    <html lang="es" className={`${inter.variable} ${playfair.variable} ${alexBrush.variable}`}>
+      <body>
         <div className="flex min-h-screen flex-col">
           <Navbar />
           {children}
