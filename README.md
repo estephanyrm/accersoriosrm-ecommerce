@@ -11,6 +11,18 @@ Tienda de bisutería (pulseras, anillos, aretes, collares y earcuffs) de Accesor
 ## Requisitos
 
 - Node.js 20.9 o superior
+- Docker (para PostgreSQL local)
+
+## Primeros pasos
+
+```bash
+npm install
+cp .env.example .env   # variables de entorno locales
+npm run db:up          # levanta PostgreSQL en Docker (puerto 5433)
+npm run db:migrate     # aplica las migraciones
+npm run db:seed        # carga datos de ejemplo
+npm run dev
+```
 
 ## Scripts
 
@@ -21,6 +33,8 @@ npm run build      # build de producción
 npm run start      # servir el build de producción
 npm run lint       # ESLint
 npm run typecheck  # comprobar tipos con TypeScript
+npm run db:studio  # explorar la base de datos con Prisma Studio
+npm run db:reset   # borrar la base local, migrar y volver a cargar el seed
 ```
 
 ## Estructura
@@ -30,6 +44,8 @@ src/
   app/          # rutas (App Router): /, /anillos, /aretes, /collares, /earcuffs, /pulseras, /nosotros
   components/   # componentes compartidos (shared) y de la home (home)
   constants/    # enlaces de navegación y redes sociales
-  data/         # datos de ejemplo
+  generated/    # cliente de Prisma (generado, no se versiona)
+  server/       # código solo de servidor (acceso a datos)
+prisma/         # esquema, migraciones y seed
 public/img/     # logo, banners e imágenes de ejemplo (instagram/)
 ```
