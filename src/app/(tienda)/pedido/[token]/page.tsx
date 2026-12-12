@@ -82,15 +82,15 @@ async function OrderDetail({ params, searchParams }: PageProps<'/pedido/[token]'
       </header>
 
       {!isCancelled && (
-        <ol className="grid grid-cols-5 gap-2" aria-label="Estado del pedido">
+        <ol className="grid grid-cols-5 gap-1 sm:gap-2" aria-label="Estado del pedido">
           {STEPS.map((step, i) => {
             const done = i <= currentStep;
             return (
               <li key={step.status} className="flex flex-col items-center gap-2 text-center" aria-current={i === currentStep ? 'step' : undefined}>
-                <span className={cn('grid size-10 place-items-center rounded-full border', done ? 'border-rm-gold bg-rm-gold text-white' : 'text-muted-foreground')}>
-                  <step.icon className="size-5" strokeWidth={1.5} />
+                <span className={cn('grid size-8 place-items-center rounded-full border sm:size-10', done ? 'border-rm-gold bg-rm-gold text-white' : 'text-muted-foreground')}>
+                  <step.icon className="size-4 sm:size-5" strokeWidth={1.5} />
                 </span>
-                <span className={cn('text-xs', done ? 'font-medium' : 'text-muted-foreground')}>{step.label}</span>
+                <span className={cn('text-[0.65rem] leading-tight [overflow-wrap:anywhere] sm:text-xs', done ? 'font-medium' : 'text-muted-foreground')}>{step.label}</span>
               </li>
             );
           })}

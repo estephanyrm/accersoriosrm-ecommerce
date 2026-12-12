@@ -98,13 +98,13 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
           </ol>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
           <ProductGallery
             name={product.name}
             media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
           />
 
-          <div className="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
+          <div className="flex flex-col gap-8 md:sticky md:top-28 md:self-start">
             <div>
               <p className="tagline mb-2 text-xs text-rm-gold">{product.category.name}</p>
               <h1 className="text-3xl md:text-4xl">{product.name}</h1>
@@ -137,7 +137,7 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
             <h2 id="relacionados" className="mb-8 text-2xl md:text-3xl">
               También te puede gustar
             </h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-4 md:gap-x-5">
               {related.map((p, i) => (
                 <Reveal as="li" key={p.id} delay={i * 80}>
                   <ProductCard product={p} />

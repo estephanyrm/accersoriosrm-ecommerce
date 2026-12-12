@@ -23,8 +23,8 @@ export const CollectionTrio = () => (
               className="object-cover transition-transform duration-[1200ms] ease-elegant group-hover:scale-[1.04]"
             />
             <span className="absolute inset-0 bg-gradient-to-t from-rm-ink/60 via-rm-ink/5 to-transparent" />
-            <span className="relative mt-auto flex w-full flex-col items-center gap-3 pb-10 text-white">
-              <span className="tagline text-xl font-semibold md:text-2xl">{c.title}</span>
+            <span className="relative mt-auto flex w-full flex-col items-center gap-3 px-4 pb-10 text-center text-white md:pb-8 lg:pb-10">
+              <span className="tagline text-xl font-semibold md:text-lg lg:text-2xl">{c.title}</span>
               <span className="border-b border-white/70 pb-0.5 text-xs font-medium tracking-[0.2em] uppercase transition-colors group-hover:border-rm-gold group-hover:text-rm-gold">
                 Comprar
               </span>
