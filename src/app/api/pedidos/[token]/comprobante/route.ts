@@ -1,7 +1,7 @@
 import { OrderStatus } from '@/generated/prisma/client';
 import { db } from '@/server/db';
 import { rateLimit } from '@/server/rate-limit';
-import { MAX_RECEIPT_BYTES, RECEIPT_TYPES, uploadFile } from '@/server/uploads';
+import { MAX_RECEIPT_BYTES, RECEIPT_TYPES, uploadErrorMessage, uploadFile } from '@/server/uploads';
 
 /** El cliente sube el comprobante de transferencia / Nequi / Daviplata (PRD §3.4) */
 export async function POST(request: Request, { params }: RouteContext<'/api/pedidos/[token]/comprobante'>) {
@@ -32,6 +32,6 @@ export async function POST(request: Request, { params }: RouteContext<'/api/pedi
     return Response.json({ ok: true });
   } catch (error) {
     console.error('[receipt]', error);
-    return Response.json({ error: 'No pudimos subir el archivo. Inténtalo de nuevo.' }, { status: 500 });
+    return Response.json({ error: uploadErrorMessage(error, 'No pudimos subir el archivo. Inténtalo de nuevo.') }, { status: 500 });
   }
 }

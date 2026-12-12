@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { prepareImage } from '@/lib/upload-client';
 
 export const ReceiptUpload = ({ token }: { token: string }) => {
   const router = useRouter();
@@ -14,14 +15,18 @@ export const ReceiptUpload = ({ token }: { token: string }) => {
 
   const upload = async () => {
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) return toast.error('El archivo supera 4 MB');
     setUploading(true);
-    const body = new FormData();
-    body.set('file', file);
     try {
-      const res = await fetch(`/api/pedidos/${token}/comprobante`, { method: 'POST', body });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) throw new Error(json.error);
+      // Las fotos grandes del celular se reducen antes de enviarlas
+      const ready = await prepareImage(file);
+      if (ready.size > 4 * 1024 * 1024) throw new Error('El archivo supera 4 MB. Envía una foto o captura más liviana.');
+      const body = new FormData();
+      body.set('file', ready);
+      const res = await fetch(`/api/pedidos/${token}/comprobante`, { method: 'POST', body }).catch(() => {
+        throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.');
+      });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok) throw new Error(json?.error ?? (res.status === 413 ? 'El archivo supera 4 MB' : 'No pudimos subir el archivo'));
       toast.success('¡Recibimos tu comprobante! Lo verificaremos muy pronto.');
       router.refresh();
     } catch (error) {

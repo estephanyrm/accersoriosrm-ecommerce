@@ -7,6 +7,7 @@ import { productSchema, stockAdjustmentSchema, type ProductInput } from '@/lib/v
 import { CACHE_TAGS } from '../catalog';
 import { db } from '../db';
 import { assertStaff } from '../session';
+import { deleteStoredFiles } from '../uploads';
 
 export type SaveResult = { ok: true; id: string } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
@@ -60,13 +61,19 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
 
       // Medios: reemplaza el orden y elimina los quitados
       const keepMedia = media.filter(m => m.id).map(m => m.id!);
+      const removed = await tx.productMedia.findMany({
+        where: { productId: product.id, id: { notIn: keepMedia } },
+        select: { url: true },
+      });
       await tx.productMedia.deleteMany({ where: { productId: product.id, id: { notIn: keepMedia } } });
       for (const [sortOrder, { id: mediaId, ...m }] of media.entries()) {
         if (mediaId) await tx.productMedia.update({ where: { id: mediaId }, data: { ...m, sortOrder } });
         else await tx.productMedia.create({ data: { ...m, sortOrder, productId: product.id } });
       }
-      return { product, previousSlug: previous?.slug };
+      return { product, previousSlug: previous?.slug, removedUrls: removed.map(m => m.url) };
     });
+
+    await deleteStoredFiles(result.removedUrls).catch(error => console.error('[admin-products] cleanup', error));
 
     refreshCatalog(result.product.slug, result.previousSlug);
     return { ok: true, id: result.product.id };

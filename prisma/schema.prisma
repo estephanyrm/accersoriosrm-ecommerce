@@ -546,3 +546,17 @@ model BusinessSettings {
   defaultMarginPercent Int      @default(50)
   updatedAt            DateTime @updatedAt
 }
+
+/// Archivos subidos (fotos, facturas, comprobantes) cuando no hay Cloudinary configurado.
+/// Se sirven desde /api/media/<id>.<ext>
+model StoredFile {
+  id          String   @id @default(cuid())
+  /// productos, banners, egresos o comprobantes
+  folder      String
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@index([folder])
+}
