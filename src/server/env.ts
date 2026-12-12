@@ -28,6 +28,9 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+
+  // Asistente con IA (Claude). Sin clave, el chat no se muestra.
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
 });
 
 const parsed = schema.safeParse(
@@ -44,4 +47,5 @@ export const integrations = {
   wompi: Boolean(env.WOMPI_PUBLIC_KEY && env.WOMPI_INTEGRITY_SECRET && env.WOMPI_EVENTS_SECRET),
   email: Boolean(env.RESEND_API_KEY),
   cloudinary: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
+  assistant: Boolean(env.ANTHROPIC_API_KEY),
 };

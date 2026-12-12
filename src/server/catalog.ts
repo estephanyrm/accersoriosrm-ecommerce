@@ -242,3 +242,17 @@ export async function getHeroSlides() {
 }
 
 export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];
+
+/** Índice compacto del catálogo publicado para el asistente con IA */
+export async function getAssistantCatalog() {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const rows = await db.product.findMany({
+    where: publishedWhere,
+    orderBy: [{ category: { sortOrder: 'asc' } }, { name: 'asc' }],
+    select: { ...cardSelect, material: true, finish: true },
+  });
+  return rows.map(p => ({ ...toCard(p), material: p.material, finish: p.finish }));
+}

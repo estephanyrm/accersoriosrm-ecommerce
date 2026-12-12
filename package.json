@@ -19,6 +19,7 @@
     "db:reset": "prisma migrate reset"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.13",
     "@prisma/adapter-pg": "^7.10.1",
