@@ -19,7 +19,8 @@ function supportsWebGL() {
 }
 
 /**
- * Hero con escena 3D animada (Three.js). El texto sale del primer slide activo del panel.
+ * Hero con escena 3D animada (Three.js): la moneda RM cae, aparece la modelo y flotan
+ * accesorios de la tienda. El texto sale del primer slide activo del panel.
  * Three.js se descarga solo en el navegador; sin WebGL se muestra la imagen del banner.
  */
 export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
@@ -44,6 +45,10 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
           pointerTarget: section,
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onReady: () => setState('ready'),
+          onError: error => {
+            console.error('[hero-3d]', error);
+            if (!cancelled) setState('fallback');
+          },
         });
       })
       .catch(error => {
@@ -65,9 +70,9 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
       aria-label="Colección destacada"
       className="relative overflow-hidden bg-rm-sand"
     >
-      <div className="grid md:min-h-[clamp(460px,38vw,600px)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid lg:min-h-[clamp(460px,38vw,600px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Escena 3D */}
-        <div className="relative order-1 aspect-[4/3] overflow-hidden md:order-2 md:aspect-auto">
+        <div className="relative order-1 aspect-square overflow-hidden sm:aspect-[4/3] lg:order-2 lg:aspect-auto">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#f7efe2_0%,#ecdfca_45%,#e2d0b4_100%)]"
@@ -83,12 +88,12 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
               state === 'ready' ? 'opacity-100' : 'opacity-0',
             )}
           />
-          <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/4 bg-gradient-to-r from-rm-sand to-transparent md:block" />
+          <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/6 bg-gradient-to-r from-rm-sand to-transparent lg:block" />
         </div>
 
         {/* Texto */}
-        <div className="relative order-2 flex items-center md:order-1">
-          <div className="w-full px-6 py-10 md:py-16 md:pr-4 md:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]">
+        <div className="relative order-2 flex items-center lg:order-1">
+          <div className="w-full px-6 py-10 md:px-10 lg:py-16 lg:pr-4 lg:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]">
             <h2 className="animate-fade-up text-4xl leading-[1.05] [animation-delay:80ms] sm:text-5xl lg:text-6xl">
               {title} {highlight && <span className="block text-rm-gold italic">{highlight}</span>}
             </h2>
