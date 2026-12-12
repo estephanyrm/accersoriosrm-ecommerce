@@ -5,15 +5,15 @@ import { InstagramStrip } from '@/components/home/InstagramStrip';
 import { Newsletter } from '@/components/home/Newsletter';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
 import { ValueProposition } from '@/components/home/ValueProposition';
-import { getHeroSlides } from '@/server/catalog';
+import { getHeroJewels, getHeroSlides } from '@/server/catalog';
 
 export default async function HomePage() {
-  const slides = await getHeroSlides();
+  const [slides, jewels] = await Promise.all([getHeroSlides(), getHeroJewels()]);
 
   return (
     <main className="flex-1">
       <h1 className="sr-only">Accesorios RM: bisutería, pulseras, anillos, aretes y collares en Pereira</h1>
-      <Hero3D slide={slides[0]} />
+      <Hero3D slide={slides[0]} jewels={jewels} />
       <CategoryGrid />
       <ProductShowcase kind="bestSellers" title="Los más vendidos" href="/tienda" />
       <CollectionTrio />

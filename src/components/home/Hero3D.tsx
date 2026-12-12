@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { DEFAULT_HERO_IMAGE } from '@/lib/hero';
+import { formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { HeroSlideData } from '@/server/catalog';
+import type { HeroJewelInfo, HeroSlideData } from '@/server/catalog';
 
 function supportsWebGL() {
   try {
@@ -17,15 +19,31 @@ function supportsWebGL() {
   }
 }
 
+type Props = {
+  slide: HeroSlideData | undefined;
+  /** Nombre, precio y enlace de las joyas de la escena, por archivo de imagen */
+  jewels: Record<string, HeroJewelInfo>;
+};
+
 /**
- * Hero con escena 3D animada (Three.js): la moneda RM cae, aparece la modelo y flotan
- * accesorios de la tienda. El texto sale del primer slide activo del panel.
+ * Hero con escena 3D animada (Three.js): la moneda RM cae, aparece la modelo y llegan
+ * accesorios de la tienda. Al pasar el puntero por una joya se ve su nombre y precio.
+ * El texto sale del primer slide activo del panel.
  * Three.js se descarga solo en el navegador; sin WebGL se muestra la imagen del banner.
  */
-export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
+export const Hero3D = ({ slide, jewels }: Props) => {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const [hover, setHover] = useState<{ file: string; x: number; y: number } | null>(null);
+  const router = useRouter();
+  // La escena se crea una vez; estas referencias le dan siempre los datos actuales
+  const jewelsRef = useRef(jewels);
+  const routerRef = useRef(router);
+  useEffect(() => {
+    jewelsRef.current = jewels;
+    routerRef.current = router;
+  });
 
   useEffect(() => {
     const container = canvasRef.current;
@@ -44,6 +62,11 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
           pointerTarget: section,
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onReady: () => setState('ready'),
+          onJewelHover: setHover,
+          onJewelSelect: file => {
+            const info = jewelsRef.current[file];
+            if (info) routerRef.current.push(info.href);
+          },
           onError: error => {
             console.error('[hero-3d]', error);
             if (!cancelled) setState('fallback');
@@ -60,6 +83,7 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
     };
   }, []);
 
+  const hovered = hover ? jewels[hover.file] : undefined;
   const title = slide?.title ?? 'Lo que brilla hoy';
   const highlight = slide?.highlight ?? 'se recuerda siempre';
 
@@ -74,7 +98,7 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
         <div className="relative order-1 aspect-square overflow-hidden sm:aspect-[4/3] lg:order-2 lg:aspect-auto">
           <div
             aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#f7efe2_0%,#ecdfca_45%,#e2d0b4_100%)]"
+            className="absolute inset-0 bg-[radial-gradient(90%_80%_at_70%_45%,#f1e1bd_0%,#ead6ad_40%,transparent_75%),linear-gradient(100deg,var(--color-rm-sand)_0%,#efe2c8_55%,#e7d3a8_100%)]"
           />
           {state === 'fallback' && (
             <Image src={slide?.mediaUrl || DEFAULT_HERO_IMAGE} alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
@@ -87,6 +111,15 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
               state === 'ready' ? 'opacity-100' : 'opacity-0',
             )}
           />
+          {hover && hovered && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] animate-in rounded-full border border-rm-gold/30 bg-white/90 px-3.5 py-1.5 text-xs whitespace-nowrap text-foreground shadow-[0_6px_20px_-8px_rgba(70,50,20,0.35)] backdrop-blur-sm fade-in-0 zoom-in-95 duration-150"
+              style={{ left: hover.x, top: hover.y }}
+            >
+              {hovered.name} <span className="text-rm-gold">· {formatCOP(hovered.price)}</span>
+            </div>
+          )}
           {/* Difuminado hacia el color del texto: a la izquierda en pantalla ancha, abajo en celular y tablet */}
           <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/4 bg-gradient-to-r from-rm-sand via-rm-sand/60 to-transparent lg:block" />
           <div className="pointer-events-none absolute inset-x-0 -bottom-px h-1/5 bg-gradient-to-t from-rm-sand to-transparent lg:hidden" />

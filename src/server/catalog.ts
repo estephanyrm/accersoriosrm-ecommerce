@@ -242,3 +242,34 @@ export async function getHeroSlides() {
 }
 
 export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];
+
+/** Joyas del banner principal: archivo de la imagen → producto de la tienda */
+export const HERO_JEWEL_PRODUCTS = {
+  candongas: 'candongas-circonias-set',
+  fresa: 'aretes-fresa',
+  huggie: 'topos-huggie-circonias',
+  'pulsera-san-judas': 'pulsera-san-judas-verde',
+  mariposa: 'set-mariposa-rosa',
+} as const;
+
+export type HeroJewelInfo = { name: string; price: number; href: string };
+
+/** Nombre y precio de las joyas del banner (solo las publicadas) */
+export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const rows = await db.product.findMany({
+    where: { ...publishedWhere, slug: { in: Object.values(HERO_JEWEL_PRODUCTS) } },
+    select: { slug: true, name: true, price: true, variants: { where: { isActive: true }, select: { price: true } } },
+  });
+  const out: Record<string, HeroJewelInfo> = {};
+  for (const [file, slug] of Object.entries(HERO_JEWEL_PRODUCTS)) {
+    const p = rows.find(r => r.slug === slug);
+    if (!p) continue;
+    const prices = p.variants.map(v => v.price ?? p.price);
+    out[file] = { name: p.name, price: prices.length ? Math.min(...prices) : p.price, href: `/producto/${p.slug}` };
+  }
+  return out;
+}

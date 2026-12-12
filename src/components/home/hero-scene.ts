@@ -1,11 +1,14 @@
 /**
  * Escena 3D del hero (Three.js). Se carga con import() solo en el navegador.
  *
- * La moneda con el logo RM sale lanzada, gira en el aire y cae en un pedestal de
- * travertino: rebota, tambalea y se levanta mostrando el logo. Con el golpe salta
- * polvo dorado y la modelo aparece de abajo hacia arriba detrás de una línea de luz,
- * dentro de un arco de travertino. Alrededor flotan accesorios reales de la tienda
- * (fotos recortadas) que se pueden agarrar y girar. Tocar la moneda la relanza.
+ * La moneda con el logo RM sale lanzada, gira en el aire y cae en un pedestal:
+ * rebota, tambalea y se levanta mostrando el logo. Con el golpe salta polvo dorado y
+ * la modelo aparece de abajo hacia arriba dentro de un arco claro. Luego llegan las
+ * joyas de la tienda (fotos recortadas) y quedan quietas.
+ *
+ * Para no marear, lo único que sigue en movimiento es el vaivén suave de la moneda.
+ * Al pasar el puntero la escena se inclina un poco y cada joya se levanta y muestra
+ * su nombre y precio; al tocarla se abre el producto. Tocar la moneda la relanza.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -17,6 +20,10 @@ type Options = {
   pointerTarget: HTMLElement;
   /** Sin animación: se muestra directamente el cuadro final */
   reducedMotion: boolean;
+  /** Joya bajo el puntero (null al salir) con su posición en pantalla, para la etiqueta */
+  onJewelHover?: (hover: { file: string; x: number; y: number } | null) => void;
+  /** Toque o clic en una joya */
+  onJewelSelect?: (file: string) => void;
   onReady: () => void;
   onError: (error: unknown) => void;
 };
@@ -24,15 +31,14 @@ type Options = {
 const ASSETS = '/img/hero';
 const MODEL_IMAGE = `${ASSETS}/modelo.webp`;
 const COIN_FACE = `${ASSETS}/moneda-rm.jpg`;
-const BACKDROP = `${ASSETS}/fondo-difuminado.webp`;
 
 /** Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto) */
 const JEWELS = [
-  { file: 'candongas', width: 1.15, wide: [-1.75, 1.6, 0.3], narrow: [-1.3, 1.85, 0.3] },
-  { file: 'fresa', width: 0.95, wide: [1.55, 1.8, 0.3], narrow: [1.2, 1.95, 0.3] },
-  { file: 'huggie', width: 0.95, wide: [-1.85, 0.25, 0.7], narrow: [-1.5, 0.45, 0.7] },
-  { file: 'pulsera-san-judas', width: 1.25, wide: [-1.25, -0.8, 1.4], narrow: [-0.95, -0.75, 1.4] },
-  { file: 'mariposa', width: 0.9, wide: [2.25, 0.8, 0.3], narrow: [1.1, 1.2, 0.8] },
+  { file: 'candongas', width: 1.05, wide: [-2.05, 1.75, 0.3], narrow: [-1.3, 1.85, 0.3] },
+  { file: 'fresa', width: 0.85, wide: [2.05, 1.85, 0.3], narrow: [1.2, 1.95, 0.3] },
+  { file: 'huggie', width: 0.85, wide: [-2.2, 0.35, 0.6], narrow: [-1.5, 0.45, 0.7] },
+  { file: 'pulsera-san-judas', width: 1.15, wide: [-1.55, -1.0, 1.3], narrow: [-0.95, -0.75, 1.4] },
+  { file: 'mariposa', width: 0.8, wide: [2.6, 0.75, 0.3], narrow: [1.65, 0.95, 0.5] },
 ] as const;
 
 const ease = {
@@ -43,31 +49,30 @@ const ease = {
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 // ── Texturas generadas ─────────────────────────────────────────────────
-function travertineMaterial() {
+/** Piedra marfil casi lisa, con vetas apenas visibles (arco y pedestal) */
+function ivoryStoneMaterial() {
   const size = 512;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#e3cfae';
+  g.fillStyle = '#f4ead8';
   g.fillRect(0, 0, size, size);
-  // Vetas horizontales suaves
-  for (let i = 0; i < 110; i++) {
-    g.fillStyle = `rgba(${150 + Math.random() * 50},${115 + Math.random() * 35},${75 + Math.random() * 30},${0.06 + Math.random() * 0.12})`;
-    g.fillRect(0, Math.random() * size, size, 1 + Math.random() * 7);
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = `rgba(${190 + Math.random() * 30},${160 + Math.random() * 25},${120 + Math.random() * 25},${0.04 + Math.random() * 0.06})`;
+    g.fillRect(0, Math.random() * size, size, 1 + Math.random() * 6);
   }
-  // Poros del travertino
-  for (let i = 0; i < 1400; i++) {
-    const w = 0.6 + Math.random() * (Math.random() < 0.1 ? 7 : 2.4);
-    g.fillStyle = `rgba(105,78,48,${0.25 + Math.random() * 0.4})`;
+  for (let i = 0; i < 260; i++) {
+    const w = 0.5 + Math.random() * 1.6;
+    g.fillStyle = `rgba(150,120,85,${0.08 + Math.random() * 0.14})`;
     g.beginPath();
-    g.ellipse(Math.random() * size, Math.random() * size, w, w * (0.4 + Math.random() * 0.4), 0, 0, Math.PI * 2);
+    g.ellipse(Math.random() * size, Math.random() * size, w, w * 0.5, 0, 0, Math.PI * 2);
     g.fill();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(3, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ color: 0xf2e4cc, map: tex, roughness: 0.9, bumpMap: tex, bumpScale: 1.2 });
+  return new THREE.MeshStandardMaterial({ color: 0xfbf4e8, map: tex, roughness: 0.75, bumpMap: tex, bumpScale: 0.35 });
 }
 
 function sparkleSprite() {
@@ -167,7 +172,7 @@ function tossPose(coin: THREE.Object3D, t: number, from: THREE.Vector3, to: THRE
 }
 
 export function createHeroScene(container: HTMLElement, opts: Options): HeroScene {
-  const { pointerTarget, reducedMotion } = opts;
+  const { pointerTarget, reducedMotion, onJewelHover, onJewelSelect } = opts;
   let disposed = false;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -191,8 +196,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   const CAMERA_DISTANCE = 8.6;
 
   // ── Luces ─────────────────────────────────────────────────────────────
-  scene.add(new THREE.HemisphereLight(0xfff3df, 0xc8a27a, 0.55));
-  const sun = new THREE.DirectionalLight(0xffdcaa, 2.1);
+  scene.add(new THREE.HemisphereLight(0xfff8ec, 0xd9bf98, 0.8));
+  const sun = new THREE.DirectionalLight(0xffe6c2, 1.8);
   sun.position.set(-6, 7, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -200,7 +205,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
-  const rim = new THREE.PointLight(0xffc77a, 6, 12, 2);
+  const rim = new THREE.PointLight(0xffd59a, 4, 12, 2);
   rim.position.set(3, 2.5, -1.5);
   scene.add(rim);
   const flash = new THREE.PointLight(0xffd27a, 0, 7, 2);
@@ -208,47 +213,25 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
 
   // Piso y pared invisibles que solo reciben sombra
   // depthWrite apagado: si no, el piso invisible tapa lo que baja de su nivel (p. ej. la pulsera)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14, depthWrite: false }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.1, depthWrite: false }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.3;
   floor.receiveShadow = true;
   scene.add(floor);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShadowMaterial({ opacity: 0.08 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShadowMaterial({ opacity: 0.06 }));
   wall.position.set(0, 3, -3.2);
   wall.receiveShadow = true;
   scene.add(wall);
 
-  // ── Fondo: pared de travertino con sombras de hojas, difuminada ────────
-  // Queda detrás de todo; al inclinar la escena se mueve menos que lo de adelante y da profundidad
-  const backdropMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthWrite: false });
-  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(17, 12.6), backdropMat);
-  backdrop.position.set(0, 0.4, -3.6);
-  backdrop.renderOrder = -1;
-  scene.add(backdrop);
-
-  // Destellos desenfocados (bokeh) entre el fondo y la modelo
-  const BOKEH = 16;
-  const bokehPos = new Float32Array(BOKEH * 3);
-  const bokehSeed = Array.from({ length: BOKEH }, () => Math.random() * Math.PI * 2);
-  for (let i = 0; i < BOKEH; i++) {
-    bokehPos.set([(Math.random() - 0.5) * 8, -1 + Math.random() * 4.2, -2.9 + Math.random() * 1.1], i * 3);
-  }
-  const bokehBase = bokehPos.slice();
-  const bokehGeo = new THREE.BufferGeometry();
-  bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos, 3));
-  const bokehMat = new THREE.PointsMaterial({
-    size: 0.55,
-    map: sparkleSprite(),
-    color: 0xfff1d0,
-    transparent: true,
-    opacity: 0.32,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  scene.add(new THREE.Points(bokehGeo, bokehMat));
-
-  // ── Arco de travertino detrás de la modelo ─────────────────────────────
-  const stone = travertineMaterial();
+  // ── Arcos detrás de la modelo: uno marfil al frente y otro dorado suave detrás ──
+  const stone = ivoryStoneMaterial();
+  const backArch = new THREE.Mesh(
+    new THREE.ShapeGeometry(archShape(2.5, 3.5), 48),
+    new THREE.MeshStandardMaterial({ color: 0xe8d2a6, roughness: 1 }),
+  );
+  backArch.position.set(0.75, -1.3, -2.3);
+  backArch.receiveShadow = true;
+  scene.add(backArch);
   const frameShape = archShape(2.7, 3.7);
   frameShape.holes.push(archShape(2.2, 3.45));
   const arch = new THREE.Mesh(
@@ -260,24 +243,19 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   scene.add(arch);
   const archInside = new THREE.Mesh(
     new THREE.ShapeGeometry(archShape(2.2, 3.45), 48),
-    new THREE.MeshStandardMaterial({ color: 0xe9d6b8, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xf1e3c8, roughness: 1 }),
   );
   archInside.position.set(-0.15, -1.3, -1.72);
   archInside.receiveShadow = true;
   scene.add(archInside);
 
-  // ── Polvo dorado (sube lento; ráfaga cuando cae la moneda) ─────────────
-  const DUST = window.innerWidth < 768 ? 140 : 240;
+  // ── Polvo dorado: solo una ráfaga cuando cae la moneda ─────────────────
+  const DUST = window.innerWidth < 768 ? 70 : 110;
   const dustPos = new Float32Array(DUST * 3);
   const dustVel = new Float32Array(DUST * 3);
   const dustLife = new Float32Array(DUST).fill(-1);
-  const dustSpeed = new Float32Array(DUST);
-  const resetDust = (i: number) => {
-    dustPos[i * 3] = (Math.random() - 0.5) * 7;
-    dustPos[i * 3 + 1] = -1.3 + Math.random() * 4.5;
-    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 3.5;
-    dustSpeed[i] = 0.05 + Math.random() * 0.12;
-  };
+  // Las partículas en reposo quedan fuera de vista
+  const resetDust = (i: number) => dustPos.set([0, -50, 0], i * 3);
   for (let i = 0; i < DUST; i++) resetDust(i);
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
@@ -302,7 +280,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
       k++;
     }
   };
-  const updateDust = (dt: number, time: number) => {
+  const updateDust = (dt: number) => {
     for (let i = 0; i < DUST; i++) {
       if (dustLife[i] >= 0) {
         dustLife[i] += dt;
@@ -315,11 +293,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
           dustLife[i] = -1;
           resetDust(i);
         }
-        continue;
       }
-      dustPos[i * 3 + 1] += dustSpeed[i] * dt;
-      dustPos[i * 3] += Math.sin(time * 0.5 + i) * dt * 0.02;
-      if (dustPos[i * 3 + 1] > 3.2) dustPos[i * 3 + 1] = -1.3;
     }
     dustGeo.attributes.position.needsUpdate = true;
   };
@@ -341,15 +315,15 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   }
   coin.position.set(0, -20, 0); // fuera de vista hasta que cargue todo
   scene.add(coin);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.75, 72), stone);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.75, 96), stone);
   pedestal.castShadow = pedestal.receiveShadow = true;
   scene.add(pedestal);
   const coinRest = new THREE.Vector3();
   const coinFrom = new THREE.Vector3(-2.8, -2.6, 2.6);
 
   // ── La modelo (se crea al cargar la foto) ──────────────────────────────
-  const MODEL_H = 4.3;
-  const MODEL_BASE = -2.45; // el borde de abajo queda fuera del encuadre
+  const MODEL_H = 3.75;
+  const MODEL_BASE = -1.75; // la foto se difumina abajo, a la altura de la base del arco
   const reveal = new THREE.Plane(new THREE.Vector3(0, -1, 0), MODEL_BASE);
   let model: THREE.Mesh | undefined;
   const revealLineMat = new THREE.MeshBasicMaterial({
@@ -363,10 +337,10 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   revealLine.position.set(-0.05, MODEL_BASE, -0.85);
   scene.add(revealLine);
 
-  type Jewel = { group: THREE.Group; spin: number; vel: number; tilt: number; wide: readonly number[]; narrow: readonly number[] };
+  type Jewel = { file: string; group: THREE.Group; lift: number; wide: readonly number[]; narrow: readonly number[] };
   const jewels: Jewel[] = [];
 
-  // ── Interacción: inclinar la escena, girar joyas, relanzar la moneda ────
+  // ── Interacción: inclinar la escena, señalar joyas, relanzar la moneda ──
   const view = { rx: 0, ry: 0 };
   const target = { rx: 0, ry: 0 };
   const raycaster = new THREE.Raycaster();
@@ -376,53 +350,42 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     if (raycaster.intersectObject(coin, true).length) return 'coin';
-    return jewels.find(j => raycaster.intersectObject(j.group, true).length);
+    return jewels.find(j => j.group.scale.x > 0.5 && raycaster.intersectObject(j.group, true).length);
   };
-  let grabbed: Jewel | undefined;
-  let gx = 0;
-  let gy = 0;
+  let hovered: Jewel | undefined;
+  const setHovered = (j: Jewel | undefined, e?: PointerEvent) => {
+    if (j === hovered && !j) return;
+    hovered = j;
+    if (!j || !e) return onJewelHover?.(null);
+    const r = renderer.domElement.getBoundingClientRect();
+    onJewelHover?.({ file: j.file, x: e.clientX - r.left, y: e.clientY - r.top });
+  };
   const onSectionMove = (e: PointerEvent) => {
     const r = pointerTarget.getBoundingClientRect();
-    target.ry = ((e.clientX - r.left) / r.width - 0.5) * 0.32;
-    target.rx = ((e.clientY - r.top) / r.height - 0.5) * 0.16;
+    target.ry = ((e.clientX - r.left) / r.width - 0.5) * 0.28;
+    target.rx = ((e.clientY - r.top) / r.height - 0.5) * 0.14;
   };
   const onSectionLeave = () => {
     target.rx = 0;
     target.ry = 0;
+    setHovered(undefined);
   };
   const onCanvasMove = (e: PointerEvent) => {
-    if (grabbed) {
-      grabbed.vel = (e.clientX - gx) * 0.02;
-      grabbed.spin += grabbed.vel;
-      grabbed.tilt = THREE.MathUtils.clamp(grabbed.tilt + (e.clientY - gy) * 0.01, -0.8, 0.8);
-      gx = e.clientX;
-      gy = e.clientY;
-      return;
-    }
-    if (e.pointerType === 'mouse') renderer.domElement.style.cursor = hitTest(e) ? 'grab' : '';
+    if (e.pointerType !== 'mouse') return;
+    const hit = hitTest(e);
+    renderer.domElement.style.cursor = hit ? 'pointer' : '';
+    setHovered(hit && hit !== 'coin' ? hit : undefined, e);
+    if (!raf && !reducedMotion) start();
   };
   const onCanvasDown = (e: PointerEvent) => {
     const hit = hitTest(e);
-    if (hit === 'coin') {
-      restart();
-    } else if (hit) {
-      grabbed = hit;
-      gx = e.clientX;
-      gy = e.clientY;
-      renderer.domElement.setPointerCapture(e.pointerId);
-      renderer.domElement.style.cursor = 'grabbing';
-    }
-  };
-  const onCanvasUp = () => {
-    grabbed = undefined;
-    renderer.domElement.style.cursor = '';
+    if (hit === 'coin') restart();
+    else if (hit) onJewelSelect?.(hit.file);
   };
   pointerTarget.addEventListener('pointermove', onSectionMove);
   pointerTarget.addEventListener('pointerleave', onSectionLeave);
   renderer.domElement.addEventListener('pointermove', onCanvasMove);
   renderer.domElement.addEventListener('pointerdown', onCanvasDown);
-  renderer.domElement.addEventListener('pointerup', onCanvasUp);
-  renderer.domElement.addEventListener('pointercancel', onCanvasUp);
 
   // ── Animación ──────────────────────────────────────────────────────────
   let t = 0;
@@ -450,8 +413,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
       // La moneda se levanta y se pone de frente para mostrar el logo
       restT += dt;
       const k = ease.inOut(clamp01((restT - 0.35) / 1.1));
-      coin.position.y += 0.55 * k + Math.sin(clock * 1.3) * 0.05 * k;
-      coin.rotation.set((Math.PI / 2) * k, Math.sin(clock * 0.7) * 0.45 * k, 0);
+      coin.position.y += 0.55 * k + Math.sin(clock * 0.9) * 0.035 * k;
+      coin.rotation.set((Math.PI / 2) * k, Math.sin(clock * 0.55) * 0.35 * k, 0);
     } else {
       restT = 0;
     }
@@ -467,37 +430,22 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
       flash.position.copy(coin.position).add(flashOffset);
       flash.intensity = revealT < 1.1 ? Math.sin((revealT / 1.1) * Math.PI) * 26 : 0;
     }
-    if (model) model.position.y = MODEL_BASE + MODEL_H / 2 + (k >= 1 ? Math.sin(clock * 0.8) * 0.015 : 0);
+    if (model) model.position.y = MODEL_BASE + MODEL_H / 2;
 
-    // Joyas flotantes
+    // Joyas: entran una tras otra y quedan quietas; la señalada se levanta un poco
     jewels.forEach((j, i) => {
       const appear = revealT < 0 ? 0 : clamp01((revealT - 1.0 - i * 0.14) / 0.8);
-      const size = narrow ? (i === 4 ? 0.9 : 1) : 1.15;
+      j.lift += ((j === hovered ? 1 : 0) - j.lift) * Math.min(1, dt * 10);
+      const size = (narrow ? (i === 4 ? 0.9 : 1) : 1) * (1 + j.lift * 0.1);
       j.group.scale.setScalar(Math.max(0.0001, ease.outBack(appear) * size));
       const [x, y, z] = narrow ? j.narrow : j.wide;
-      j.group.position.set(x, y + Math.sin(clock * 1.1 + i * 1.7) * 0.08, z);
-      if (j !== grabbed) {
-        // Resorte: al soltarla vuelve a quedar de frente
-        j.vel += -j.spin * 0.02;
-        j.vel *= 0.94;
-        j.spin += j.vel;
-        j.tilt *= 0.95;
-      }
-      j.group.rotation.set(
-        j.tilt + Math.sin(clock * 0.7 + i) * 0.06,
-        j.spin + Math.sin(clock * 0.5 + i * 2) * 0.28,
-        Math.sin(clock * 0.6 + i) * 0.06,
-      );
+      j.group.position.set(x, y + j.lift * 0.08, z + j.lift * 0.15);
+      j.group.rotation.set(0, j.lift * 0.12, 0);
     });
 
     view.ry += (target.ry - view.ry) * 0.05;
     view.rx += (target.rx - view.rx) * 0.05;
-    for (let i = 0; i < BOKEH; i++) {
-      bokehPos[i * 3] = bokehBase[i * 3] + Math.sin(clock * 0.15 + bokehSeed[i]) * 0.35;
-      bokehPos[i * 3 + 1] = bokehBase[i * 3 + 1] + Math.cos(clock * 0.12 + bokehSeed[i]) * 0.25;
-    }
-    bokehGeo.attributes.position.needsUpdate = true;
-    updateDust(dt, clock);
+    updateDust(dt);
   };
 
   const render = () => {
@@ -570,20 +518,16 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   Promise.all([
     new THREE.ImageLoader().loadAsync(MODEL_IMAGE),
     loadTexture(COIN_FACE),
-    loadTexture(BACKDROP),
     Promise.all(JEWELS.map(j => loadTexture(`${ASSETS}/joyas/${j.file}.webp`))),
   ])
-    .then(([modelImg, faceTex, backdropTex, jewelTex]) => {
+    .then(([modelImg, faceTex, jewelTex]) => {
       if (disposed) {
         faceTex.dispose();
-        backdropTex.dispose();
         jewelTex.forEach(tx => tx.dispose());
         return;
       }
       coinFace.map = faceTex;
       coinFace.needsUpdate = true;
-      backdropMat.map = backdropTex;
-      backdropMat.needsUpdate = true;
 
       const modelTex = fadedModelTexture(modelImg);
       const modelW = MODEL_H * (modelImg.width / modelImg.height);
@@ -607,7 +551,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
         const { width: iw, height: ih } = tex.image as HTMLImageElement;
         const mesh = new THREE.Mesh(
           new THREE.PlaneGeometry(width, width * (ih / iw)),
-          new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, toneMapped: false }),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, toneMapped: false }),
         );
         mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
         mesh.castShadow = true;
@@ -615,7 +559,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
         group.add(mesh);
         group.scale.setScalar(0.0001);
         scene.add(group);
-        jewels.push({ group, spin: 0, vel: 0, tilt: 0, wide, narrow: narrowPos });
+        jewels.push({ file: JEWELS[i].file, group, lift: 0, wide, narrow: narrowPos });
       });
 
       loaded = true;
