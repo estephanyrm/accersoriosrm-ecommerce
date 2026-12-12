@@ -1,4 +1,5 @@
 import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
+import { SOCIAL_PROFILES, STORE } from '@/config/store';
 
 export const navbarLinks = [
   { id: 1, title: 'Inicio', href: '/' },
@@ -10,14 +11,18 @@ export const navbarLinks = [
   { id: 7, title: 'Sobre nosotros', href: '/nosotros' },
 ] as const;
 
-export const INSTAGRAM_URL = 'https://www.instagram.com/accesoriosrm24/';
+export const INSTAGRAM_URL = SOCIAL_PROFILES.instagram;
 
+/** WhatsApp solo se muestra cuando el número real está configurado */
+export const WHATSAPP_URL = /^57\d{10}$/.test(STORE.whatsapp) && !/^570+$/.test(STORE.whatsapp) ? `https://wa.me/${STORE.whatsapp}` : '';
+
+/** Solo las redes con un perfil real configurado */
 export const socialLinks = [
-  { id: 1, title: 'Facebook', href: 'https://www.facebook.com', icon: <FaFacebookF /> },
-  { id: 2, title: 'WhatsApp', href: 'https://www.whatsapp.com', icon: <FaWhatsapp /> },
+  { id: 1, title: 'Facebook', href: SOCIAL_PROFILES.facebook, icon: <FaFacebookF /> },
+  { id: 2, title: 'WhatsApp', href: WHATSAPP_URL, icon: <FaWhatsapp /> },
   { id: 3, title: 'Instagram', href: INSTAGRAM_URL, icon: <FaInstagram /> },
-  { id: 4, title: 'TikTok', href: 'https://www.tiktok.com', icon: <FaTiktok /> },
-];
+  { id: 4, title: 'TikTok', href: SOCIAL_PROFILES.tiktok, icon: <FaTiktok /> },
+].filter(link => link.href);
 
 export const legalLinks = [
   { title: 'Política de tratamiento de datos', href: '/legal/privacidad' },
