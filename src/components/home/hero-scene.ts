@@ -300,15 +300,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   // ── Moneda con el logo y su pedestal ───────────────────────────────────
   const COIN_R = 0.42;
   const COIN_T = 0.075;
-  const coinEdge = new THREE.MeshPhysicalMaterial({ color: 0xe0b45a, metalness: 1, roughness: 0.18, bumpMap: coinEdgeBump(), bumpScale: 2, envMapIntensity: 1.6, emissive: 0x5a3c0c });
-  const coinFace = new THREE.MeshPhysicalMaterial({
-    metalness: 0.55,
-    roughness: 0.28,
-    clearcoat: 1,
-    clearcoatRoughness: 0.08,
-    envMapIntensity: 1.3,
-    emissive: 0x3a2808,
-  });
+  const coinEdge = new THREE.MeshPhysicalMaterial({ color: 0xd2a24c, metalness: 1, roughness: 0.25, bumpMap: coinEdgeBump(), bumpScale: 2 });
+  const coinFace = new THREE.MeshPhysicalMaterial({ metalness: 0.35, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.6 });
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_T, 128, 1), coinEdge);
   coin.castShadow = true;
   // Caras como discos aparte: su UV es la estándar, así "RM" se lee derecho y sin espejo.
@@ -326,13 +319,6 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   coin.position.set(0, -20, 0); // fuera de vista hasta que cargue todo
   coin.rotation.order = 'YXZ'; // así el giro en reposo es alrededor del eje vertical
   scene.add(coin);
-  // Brillo de la moneda: halo cálido detrás y la moneda un poco más luminosa en reposo
-  // (sin luz extra: una PointLight más bajaba la escena a pocos cuadros por segundo)
-  const halo = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: sparkleSprite(), color: 0xffe2a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
-  );
-  halo.scale.setScalar(2.4);
-  scene.add(halo);
   const pedestal = new THREE.Mesh(
     new THREE.CylinderGeometry(0.72, 0.72, 0.7, 96),
     new THREE.MeshStandardMaterial({ color: 0xf1e5cb, roughness: 0.4 }),
@@ -414,7 +400,6 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   let revealT = -1;
   let restT = 0;
   let spin = 0;
-  const haloOffset = new THREE.Vector3(0, 0, -0.15);
   let narrow = false;
   const flashOffset = new THREE.Vector3(0, 0.5, 0.3);
   const restart = () => {
@@ -442,11 +427,6 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
       restT = 0;
       spin = 0;
     }
-    const glow = phase === 'rest' ? ease.inOut(clamp01((restT - 0.6) / 1.2)) : 0;
-    halo.position.copy(coin.position).add(haloOffset);
-    (halo.material as THREE.SpriteMaterial).opacity = glow * 0.85;
-    coinFace.emissiveIntensity = 1 + glow * 1.4;
-    coinEdge.emissiveIntensity = glow * 0.6;
 
     // Revelación de la modelo, de abajo hacia arriba
     const k = revealT < 0 ? 0 : ease.inOut(clamp01((revealT - 0.15) / 1.5));
