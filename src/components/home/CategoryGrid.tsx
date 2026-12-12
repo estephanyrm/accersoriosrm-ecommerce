@@ -14,7 +14,7 @@ export const CategoryGrid = async () => {
       </h2>
       <ul className="grid grid-cols-2 md:grid-cols-5">
         {categories.map((c, i) => (
-          <Reveal as="li" key={c.id} delay={i * 70} className={i === 0 ? 'col-span-2 md:col-span-1' : undefined}>
+          <Reveal as="li" variant="mask" key={c.id} delay={i * 70} className={i === 0 ? 'col-span-2 md:col-span-1' : undefined}>
             <Link
               href={`/${c.slug}`}
               className={`group relative flex overflow-hidden bg-rm-navy ${i === 0 ? 'aspect-[2/1] md:aspect-square' : 'aspect-square'}`}

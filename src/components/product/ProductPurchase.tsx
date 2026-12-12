@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { Button } from '@/components/ui/button';
 import { discountPercent, formatCOP } from '@/lib/format';
+import { flyToCart } from '@/lib/fly-to-cart';
 import { useCart } from '@/stores/cart';
 import { StockStatus, VariantPicker, type VariantOption } from './VariantPicker';
 
@@ -29,22 +30,23 @@ export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
   const variant = product.variants.find(v => v.id === selectedId);
   const available = (variant?.stock ?? 0) > 0;
 
-  const add = () => {
-    if (!variant || !available) return false;
-    addToCart(
-      {
-        variantId: variant.id,
-        productId: product.id,
-        slug: product.slug,
-        name: product.name,
-        variantName: product.variants.length > 1 ? variant.name : null,
-        price: variant.price,
-        image: product.image,
-        maxQuantity: variant.stock,
-      },
-      quantity,
-    );
-    return true;
+  /** Prepara la pieza para la bolsa; se agrega al llamar el resultado (así el contador cambia cuando la pieza aterriza) */
+  const prepare = () => {
+    if (!variant || !available) return null;
+    return () =>
+      addToCart(
+        {
+          variantId: variant.id,
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          variantName: product.variants.length > 1 ? variant.name : null,
+          price: variant.price,
+          image: product.image,
+          maxQuantity: variant.stock,
+        },
+        quantity,
+      );
   };
   const price = variant?.price ?? 0;
   const discount = discountPercent(price, product.compareAtPrice);
@@ -80,11 +82,14 @@ export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
           size="xl"
           className="flex-1"
           disabled={!available}
-          onClick={() => {
-            if (add()) {
-              toast.success('Agregado a tu bolsa', { description: product.name });
+          onClick={e => {
+            const commit = prepare();
+            if (!commit) return;
+            toast.success('Agregado a tu bolsa', { description: product.name });
+            void flyToCart(e.currentTarget, product.image).then(() => {
+              commit();
               openCart();
-            }
+            });
           }}
         >
           <ShoppingBag /> {available ? 'Añadir a la bolsa' : 'Agotado'}
@@ -95,7 +100,10 @@ export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
           size="xl"
           variant="ink"
           onClick={() => {
-            if (add()) router.push('/checkout');
+            const commit = prepare();
+            if (!commit) return;
+            commit();
+            router.push('/checkout');
           }}
         >
           <Zap /> Comprar ahora

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { newsletterSchema, type NewsletterInput } from '@/lib/validation/newsletter';
@@ -41,7 +42,7 @@ export const Newsletter = () => {
 
   return (
     <section className="container py-20" aria-labelledby="newsletter">
-      <div className="relative overflow-hidden rounded-2xl bg-rm-sand px-6 py-14 text-center md:px-16">
+      <Reveal className="relative overflow-hidden rounded-2xl bg-rm-sand px-6 py-14 text-center md:px-16">
         <span aria-hidden className="pointer-events-none absolute -top-10 -left-6 font-swash text-[10rem] leading-none text-rm-gold/10">
           RM
         </span>
@@ -119,7 +120,7 @@ export const Newsletter = () => {
             {errors.acceptsPolicy && <p className="mt-2 text-sm text-destructive">{errors.acceptsPolicy.message}</p>}
           </form>
         )}
-      </div>
+      </Reveal>
     </section>
   );
 };

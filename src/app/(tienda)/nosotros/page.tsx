@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FaInstagram } from 'react-icons/fa6';
+import { Reveal } from '@/components/motion/Reveal';
 import { buttonVariants } from '@/components/ui/button';
 import { INSTAGRAM_URL } from '@/constants/links';
 import { cn } from '@/lib/utils';
@@ -35,28 +36,37 @@ export default function AboutPage() {
     <main className="flex-1">
       <section className="container grid items-center gap-10 py-14 md:grid-cols-2 md:gap-16 md:py-20">
         <div className="max-w-xl">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+          <h1 className="animate-fade-up text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
             Hecho a mano, <span className="text-rm-gold italic">en familia</span>
           </h1>
-          <p className="mt-6 text-lg text-muted-foreground">
+          <p className="mt-6 animate-fade-up text-lg text-muted-foreground [animation-delay:120ms]">
             Somos Accesorios RM, un emprendimiento familiar de Pereira que crea accesorios hechos a mano: tobilleras delicadas,
             aretes elegantes, pulseras llenas de color y collares que no pasan desapercibidos.
           </p>
-          <Link href="/tienda" className={cn(buttonVariants({ size: 'xl' }), 'mt-8')}>
+          <Link href="/tienda" className={cn(buttonVariants({ size: 'xl' }), 'mt-8 animate-fade-up [animation-delay:240ms]')}>
             Ver la tienda
           </Link>
         </div>
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-rm-sand md:max-w-[520px] md:justify-self-end">
-          <Image src={mainPhoto.src} alt={mainPhoto.alt} fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+        <div className="relative aspect-[4/5] w-full animate-curtain overflow-hidden bg-rm-sand md:max-w-[520px] md:justify-self-end">
+          <Image
+            src={mainPhoto.src}
+            alt={mainPhoto.alt}
+            fill
+            priority
+            sizes="(min-width: 768px) 45vw, 100vw"
+            className="animate-settle object-cover"
+          />
         </div>
       </section>
 
       <section className="bg-rm-navy text-white">
         <div className="container grid gap-10 py-16 md:grid-cols-[2fr_3fr] md:gap-16 md:py-24">
-          <h2 className="text-3xl leading-tight md:text-4xl">
-            ¿Por qué <span className="font-swash text-rm-gold-light">RM</span>?
-          </h2>
-          <div className="max-w-2xl space-y-5 text-lg text-white/80">
+          <Reveal>
+            <h2 className="text-3xl leading-tight md:text-4xl">
+              ¿Por qué <span className="font-swash text-rm-gold-light">RM</span>?
+            </h2>
+          </Reveal>
+          <Reveal delay={120} className="max-w-2xl space-y-5 text-lg text-white/80">
             <p>
               RM son las iniciales de <strong className="font-medium text-white">Ruales Mazo</strong>, nuestra familia. Sin su
               apoyo este emprendimiento no habría sido posible, y por eso lleva su nombre.
@@ -65,43 +75,47 @@ export default function AboutPage() {
               Accesorios RM es más que una marca de accesorios: es el apoyo, la dedicación y el cariño de una familia
               convertidos en piezas que puedes llevar contigo.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="container grid gap-10 py-16 md:grid-cols-[2fr_3fr] md:gap-16 md:py-24">
-        <h2 className="text-3xl leading-tight md:text-4xl">Hechas con detalle, pensadas para durar</h2>
-        <div className="max-w-2xl space-y-5 text-lg text-muted-foreground">
+        <Reveal>
+          <h2 className="text-3xl leading-tight md:text-4xl">Hechas con detalle, pensadas para durar</h2>
+        </Reveal>
+        <Reveal delay={120} className="max-w-2xl space-y-5 text-lg text-muted-foreground">
           <p>
             Diseñamos y armamos cada accesorio a mano, cuidando ese detalle que lo hace distinto. Nos mueve el diseño propio y
             la artesanía bien hecha.
           </p>
           <p>Están pensados para acompañar tu outfit de todos los días o para brillar en una ocasión especial.</p>
-        </div>
+        </Reveal>
       </section>
 
       {fairPhotos.length > 0 && (
         <section aria-labelledby="ferias" className="container grid gap-10 pb-16 md:grid-cols-[2fr_3fr] md:gap-16 md:pb-24">
-          <h2 id="ferias" className="text-3xl leading-tight md:text-4xl">
-            Nos vemos en ferias
-          </h2>
+          <Reveal>
+            <h2 id="ferias" className="text-3xl leading-tight md:text-4xl">
+              Nos vemos en ferias
+            </h2>
+          </Reveal>
           <ul
             className={cn(
               'grid gap-2',
               fairPhotos.length === 1 ? 'max-w-md' : fairPhotos.length === 2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3',
             )}
           >
-            {fairPhotos.map(src => (
-              <li key={src} className="relative aspect-[3/4] overflow-hidden bg-rm-sand">
+            {fairPhotos.map((src, i) => (
+              <Reveal as="li" variant="mask" delay={(i % 3) * 110} key={src} className="relative aspect-[3/4] overflow-hidden bg-rm-sand">
                 <Image src={src} alt="Accesorios RM en una feria" fill sizes="(min-width: 768px) 30vw, 90vw" className="object-cover" />
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>
       )}
 
       <section className="bg-rm-sand/60">
-        <div className="container flex flex-col items-center gap-6 py-16 text-center md:py-20">
+        <Reveal className="container flex flex-col items-center gap-6 py-16 text-center md:py-20">
           <h2 className="max-w-xl text-3xl leading-tight md:text-4xl">Gracias por acompañarnos en esta aventura</h2>
           <p className="max-w-md text-muted-foreground">Descubre nuestras piezas o síguenos para ver lo nuevo antes que nadie ✨</p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -112,7 +126,7 @@ export default function AboutPage() {
               <FaInstagram /> @accesoriosrm24
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
     </main>
   );

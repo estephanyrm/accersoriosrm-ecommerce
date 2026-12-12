@@ -13,7 +13,7 @@ export const CollectionTrio = () => (
   <section aria-label="Colecciones">
     <ul className="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-0 md:overflow-visible">
       {collections.map((c, i) => (
-        <Reveal as="li" key={c.title} delay={i * 90} className="w-[78vw] shrink-0 snap-start md:w-auto">
+        <Reveal as="li" variant="mask" key={c.title} delay={i * 110} className="w-[78vw] shrink-0 snap-start md:w-auto">
           <Link href={c.href} className="group relative flex aspect-[4/5] overflow-hidden bg-rm-sand">
             <Image
               src={c.image}

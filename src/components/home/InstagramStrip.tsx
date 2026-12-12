@@ -22,8 +22,8 @@ export const InstagramStrip = () => (
       </h2>
     </Reveal>
     <ul className="grid grid-cols-3 md:grid-cols-6">
-      {posts.map(name => (
-        <li key={name}>
+      {posts.map((name, i) => (
+        <Reveal as="li" variant="mask" delay={i * 60} key={name}>
           <a
             href={INSTAGRAM_URL}
             target="_blank"
@@ -42,7 +42,7 @@ export const InstagramStrip = () => (
               <FaInstagram className="size-6" />
             </span>
           </a>
-        </li>
+        </Reveal>
       ))}
     </ul>
   </section>
