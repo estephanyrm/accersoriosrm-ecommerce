@@ -43,14 +43,22 @@ export const LegalContact = () => (
     <li>
       <strong>Responsable:</strong> {STORE_LEGAL.holder} ({STORE.name})
     </li>
-    <li>
-      <strong>Documento:</strong> {STORE_LEGAL.documentId}
-    </li>
+    {STORE_LEGAL.documentId && (
+      <li>
+        <strong>Documento:</strong> {STORE_LEGAL.documentId}
+      </li>
+    )}
     <li>
       <strong>Dirección:</strong> {STORE_LEGAL.address}
     </li>
     <li>
-      <strong>Correo:</strong> {STORE_LEGAL.email}
+      <strong>Correo:</strong> <a href={`mailto:${STORE_LEGAL.email}`}>{STORE_LEGAL.email}</a>
+    </li>
+    <li>
+      <strong>Teléfono y WhatsApp:</strong>{' '}
+      <a href={`https://wa.me/${STORE.whatsapp}`} target="_blank" rel="noreferrer">
+        {STORE_LEGAL.phone}
+      </a>
     </li>
   </ul>
 );
