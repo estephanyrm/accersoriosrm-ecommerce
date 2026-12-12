@@ -16,7 +16,7 @@ export const CartTrigger = ({ className }: { className?: string }) => {
   const count = cartCount(items);
 
   return (
-    <button type="button" onClick={open} className={className} aria-label={`Abrir carrito (${count} productos)`}>
+    <button type="button" onClick={open} className={className} data-cart-target aria-label={`Abrir carrito (${count} productos)`}>
       <ShoppingBag className="size-5" />
       {count > 0 && (
         <span

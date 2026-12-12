@@ -107,6 +107,25 @@
   --ease-elegant: var(--ease-elegant);
 
   --animate-fade-up: fade-up 0.8s var(--ease-elegant) both;
+  /* Foto principal al cargar: se descubre de abajo hacia arriba mientras la imagen se asienta */
+  --animate-curtain: curtain 1.1s var(--ease-elegant) both;
+  --animate-settle: settle 1.6s var(--ease-elegant) both;
+  @keyframes curtain {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -169,5 +188,58 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* ── Transiciones de navegación (React <ViewTransition>) ───────────────────────────── */
+
+/* Página que sale: se va rápido para no competir con la que llega */
+::view-transition-old(.page-exit) {
+  animation: 160ms ease-out both vt-fade-out;
+}
+/* Página que llega: aparece y sube apenas, después de que la otra se fue */
+::view-transition-new(.page-enter) {
+  animation:
+    260ms var(--ease-elegant) 120ms both vt-fade-in,
+    420ms var(--ease-elegant) 120ms both vt-rise;
+}
+
+/* La foto de la tarjeta se convierte en la foto grande de la ficha */
+::view-transition-group(.morph) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-elegant);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-soft-blur;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+@keyframes vt-soft-blur {
+  35% {
+    filter: blur(2px);
+  }
+}
+
+/* Movimiento reducido: sin desplazamientos ni transformaciones, solo un fundido corto */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+  ::view-transition-new(.page-enter) {
+    animation: 150ms ease-out both vt-fade-in;
   }
 }

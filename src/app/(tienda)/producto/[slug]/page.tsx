@@ -103,6 +103,7 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
         <div className="grid gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
           <ProductGallery
             name={product.name}
+            slug={product.slug}
             media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
           />
 
@@ -136,9 +137,11 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
 
         {related.length > 0 && (
           <section className="mt-24" aria-labelledby="relacionados">
-            <h2 id="relacionados" className="mb-8 text-2xl md:text-3xl">
-              También te puede gustar
-            </h2>
+            <Reveal>
+              <h2 id="relacionados" className="mb-8 text-2xl md:text-3xl">
+                También te puede gustar
+              </h2>
+            </Reveal>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-4 md:gap-x-5">
               {related.map((p, i) => (
                 <Reveal as="li" key={p.id} delay={i * 80}>

@@ -6,7 +6,7 @@ export const ProductGrid = ({ products }: { products: ProductCardData[] }) => (
   <ul className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 md:gap-x-5 xl:grid-cols-4" >
     {products.map((product, i) => (
       <Reveal as="li" key={product.id} delay={(i % 4) * 80}>
-        <ProductCard product={product} priority={i < 4} />
+        <ProductCard morph product={product} priority={i < 4} />
       </Reveal>
     ))}
   </ul>
