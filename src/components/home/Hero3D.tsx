@@ -61,8 +61,8 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
     };
   }, []);
 
-  const title = slide?.title ?? 'Brillo';
-  const highlight = slide?.highlight ?? 'natural';
+  const title = slide?.title ?? 'Lo que brilla hoy';
+  const highlight = slide?.highlight ?? 'se recuerda siempre';
 
   return (
     <section
@@ -108,7 +108,7 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
               href={slide?.ctaHref ?? '/tienda'}
               className={cn(buttonVariants({ size: 'xl' }), 'mt-8 animate-fade-up [animation-delay:280ms]')}
             >
-              {slide?.ctaLabel ?? 'Ver colección'}
+              {slide?.ctaLabel ?? 'Descubre la colección'}
             </Link>
           </div>
         </div>

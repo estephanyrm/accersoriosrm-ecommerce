@@ -17,6 +17,7 @@ import {
   ProductStatus,
   Role,
 } from '../src/generated/prisma/client';
+import { heroSlides } from './hero-slides';
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -390,41 +391,6 @@ const retiredSlugs = [
   'aretes-botanicos-de-arcilla',
   'collar-tejido-miyuki-sol',
   'collar-cadena-eslabones-dorada',
-];
-
-const heroSlides = [
-  {
-    title: 'Brillo',
-    highlight: 'natural',
-    subtitle: 'Nuestra nueva línea de accesorios inspirada en la naturaleza.',
-    ctaLabel: 'Ver colección',
-    ctaHref: '/tienda',
-    mediaUrl: '/img/hero/joyas-rm-travertino.webp',
-  },
-  {
-    title: 'Haz una declaración',
-    highlight: 'de estilo',
-    subtitle: 'Piezas únicas y llamativas para destacar.',
-    ctaLabel: 'Explorar anillos',
-    ctaHref: '/anillos',
-    mediaUrl: '/img/hero/declaracion-de-estilo.webp',
-  },
-  {
-    title: 'Detalles que',
-    highlight: 'hablan de ti',
-    subtitle: 'Descubre nuestra nueva colección de accesorios para cada estilo.',
-    ctaLabel: 'Descubrir pulseras',
-    ctaHref: '/pulseras',
-    mediaUrl: '/img/hero/detalles-que-hablan.webp',
-  },
-  {
-    title: 'Minimalismo',
-    highlight: 'y elegancia',
-    subtitle: 'Joyas discretas para el día a día.',
-    ctaLabel: 'Comprar ahora',
-    ctaHref: '/aretes',
-    mediaUrl: '/img/hero/minimalismo.webp',
-  },
 ];
 
 /** '*' en departamento = resto del país (tarifa por defecto) */
