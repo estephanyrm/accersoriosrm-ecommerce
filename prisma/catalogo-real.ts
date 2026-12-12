@@ -4,6 +4,7 @@
  *
  *   npx tsx prisma/catalogo-real.ts                  → crea/actualiza los productos reales
  *   npx tsx prisma/catalogo-real.ts --ocultar-ejemplos → además archiva los productos de ejemplo del seed
+ *   npx tsx prisma/catalogo-real.ts --publicar-ejemplo → publica con precio/stock de EJEMPLO los que aún no tienen precio
  *
  * Es seguro volver a correrlo: en productos que ya existen solo actualiza textos y fotos,
  * nunca el precio, el estado ni el stock.
@@ -24,6 +25,8 @@ type RealProduct = {
   material?: string;
   features: string[];
   images: number; // cantidad de fotos en public/img/productos/<slug>/N.jpg
+  /** Datos de EJEMPLO para publicar mientras se cargan los reales desde el panel. */
+  example: { price: number; compareAtPrice?: number; stock: number; bestSeller?: boolean; onSale?: boolean };
 };
 
 const PRODUCTS: RealProduct[] = [
@@ -37,6 +40,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Hilo, cuentas y balines dorados',
     features: ['Hecha a mano', 'Cierre ajustable', 'Balines dorados'],
     images: 1,
+    example: { price: 22000, stock: 6, bestSeller: true },
   },
   {
     slug: 'topos-huggie-circonias',
@@ -48,6 +52,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Dorado con circones',
     features: ['Estilo huggie', 'Circones brillantes'],
     images: 1,
+    example: { price: 32000, compareAtPrice: 38000, stock: 4, bestSeller: true, onSale: true },
   },
   {
     slug: 'aretes-flor-rosa',
@@ -59,6 +64,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Dorado con piedras rosadas',
     features: ['Diseño floral', 'Piedras rosadas'],
     images: 1,
+    example: { price: 25000, stock: 5 },
   },
   {
     slug: 'pulsera-medalla-personalizada',
@@ -70,6 +76,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Cadena dorada con medalla',
     features: ['Personalizable', 'Cadena fina', 'Medalla blanca'],
     images: 1,
+    example: { price: 30000, stock: 8 },
   },
   {
     slug: 'aretes-gota-azul',
@@ -81,6 +88,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Dorado con piedras azules',
     features: ['Forma de gota', 'Piedras azules', 'Pieza statement'],
     images: 1,
+    example: { price: 35000, stock: 3, bestSeller: true },
   },
   {
     slug: 'aretes-fresa',
@@ -92,6 +100,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Esmaltado rojo con detalles dorados',
     features: ['Diseño de fresa', 'Color rojo'],
     images: 2,
+    example: { price: 18000, compareAtPrice: 22000, stock: 6, onSale: true },
   },
   {
     slug: 'aretes-estrella-mostacilla',
@@ -103,6 +112,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Mostacilla negra y dorada',
     features: ['Tejidos a mano', 'Forma de estrella', 'Línea negro y dorado'],
     images: 2,
+    example: { price: 22000, stock: 5, bestSeller: true },
   },
   {
     slug: 'collar-choker-mostacilla',
@@ -114,6 +124,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Mostacilla negra y dorada',
     features: ['Hecho a mano', 'Estilo choker', 'Línea negro y dorado'],
     images: 2,
+    example: { price: 20000, stock: 5 },
   },
   {
     slug: 'anillo-mostacilla-negro-dorado',
@@ -125,6 +136,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Mostacilla negra y dorada',
     features: ['Tejido a mano', 'Línea negro y dorado'],
     images: 1,
+    example: { price: 12000, stock: 8 },
   },
   {
     slug: 'earcuff-dorado-estrellas',
@@ -136,6 +148,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Dorado',
     features: ['No requiere perforación', 'Estrellas caladas'],
     images: 1,
+    example: { price: 16000, compareAtPrice: 20000, stock: 6, onSale: true },
   },
   {
     slug: 'pulsera-negra-balines-dije',
@@ -147,6 +160,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Hilo negro, balines y dije dorados',
     features: ['Hecha a mano', 'Cierre ajustable', 'Dije dorado'],
     images: 1,
+    example: { price: 22000, stock: 6 },
   },
   {
     slug: 'candongas-circonias-set',
@@ -158,6 +172,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Dorado con circones',
     features: ['3 tamaños', 'Circones incrustados'],
     images: 1,
+    example: { price: 38000, stock: 4 },
   },
   {
     slug: 'pulsera-letras-personalizada',
@@ -169,6 +184,7 @@ const PRODUCTS: RealProduct[] = [
     material: 'Cuentas negras y letras',
     features: ['Personalizable', 'Hecha a mano'],
     images: 1,
+    example: { price: 20000, stock: 10 },
   },
 ];
 
@@ -220,12 +236,33 @@ async function main() {
     }
   }
 
+  let published = 0;
+  if (process.argv.includes('--publicar-ejemplo')) {
+    for (const p of PRODUCTS) {
+      const product = await db.product.findUnique({ where: { slug: p.slug }, include: { variants: true } });
+      if (!product || product.price > 0) continue; // ya tiene precio real: no se toca
+      const e = p.example;
+      await db.product.update({
+        where: { id: product.id },
+        data: {
+          price: e.price,
+          compareAtPrice: e.compareAtPrice ?? null,
+          isBestSeller: e.bestSeller ?? false,
+          isOnSale: e.onSale ?? false,
+          status: ProductStatus.ACTIVE,
+        },
+      });
+      for (const v of product.variants) if (v.stock === 0) await db.productVariant.update({ where: { id: v.id }, data: { stock: e.stock } });
+      published++;
+    }
+  }
+
   let archived = 0;
   if (process.argv.includes('--ocultar-ejemplos')) {
     archived = (await db.product.updateMany({ where: { slug: { in: SAMPLE_SLUGS }, status: { not: ProductStatus.ARCHIVED } }, data: { status: ProductStatus.ARCHIVED } })).count;
   }
 
-  console.log({ creados: created, actualizados: updated, ejemplosOcultados: archived });
+  console.log({ creados: created, actualizados: updated, publicadosConEjemplo: published, ejemplosOcultados: archived });
 }
 
 main()
