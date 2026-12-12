@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { EmptyRow, tableHeadClass, thClass } from '@/components/admin/fields';
+import { EmptyRow } from '@/components/admin/fields';
+import { tableHeadClass, thClass } from '@/components/admin/table-styles';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
 import { ShippingZoneDialog, ShippingZoneRowActions } from '@/components/admin/ShippingZoneDialog';
 import { formatCOP } from '@/lib/format';

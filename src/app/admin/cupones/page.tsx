@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CouponActiveSwitch, CouponDialog, CouponRowActions } from '@/components/admin/CouponDialog';
-import { EmptyRow, tableHeadClass, thClass } from '@/components/admin/fields';
+import { EmptyRow } from '@/components/admin/fields';
+import { tableHeadClass, thClass } from '@/components/admin/table-styles';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
 import { type Coupon, OrderStatus, Role } from '@/generated/prisma/client';
 import { todayCO } from '@/lib/dates';

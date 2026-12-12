@@ -1,7 +1,8 @@
 import { Download, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EmptyRow, tableHeadClass, thClass } from '@/components/admin/fields';
+import { EmptyRow } from '@/components/admin/fields';
+import { tableHeadClass, thClass } from '@/components/admin/table-styles';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
 import { type Prisma, Role } from '@/generated/prisma/client';
 import { formatCOP, formatDate } from '@/lib/format';
