@@ -91,14 +91,14 @@ export const Hero3D = ({ slide, jewels }: Props) => {
     <section
       ref={sectionRef}
       aria-label="Colección destacada"
-      className="relative overflow-hidden bg-rm-sand"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#eee6d6_0%,#e9dcbf_60%,#e6d6b0_100%)] lg:bg-[linear-gradient(100deg,#eee6d6_0%,#ebe1cb_38%,#e7d7b0_70%,#e3d1a2_100%)]"
     >
       <div className="grid lg:min-h-[clamp(460px,38vw,600px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Escena 3D */}
         <div className="relative order-1 aspect-square overflow-hidden sm:aspect-[4/3] lg:order-2 lg:aspect-auto">
           <div
             aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(90%_80%_at_70%_45%,#f1e1bd_0%,#ead6ad_40%,transparent_75%),linear-gradient(100deg,var(--color-rm-sand)_0%,#efe2c8_55%,#e7d3a8_100%)]"
+            className="absolute inset-0 bg-[radial-gradient(55%_60%_at_55%_45%,rgba(250,240,215,0.75)_0%,rgba(250,240,215,0)_100%)]"
           />
           {state === 'fallback' && (
             <Image src={slide?.mediaUrl || DEFAULT_HERO_IMAGE} alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
@@ -120,9 +120,6 @@ export const Hero3D = ({ slide, jewels }: Props) => {
               {hovered.name} <span className="text-rm-gold">· {formatCOP(hovered.price)}</span>
             </div>
           )}
-          {/* Difuminado hacia el color del texto: a la izquierda en pantalla ancha, abajo en celular y tablet */}
-          <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/4 bg-gradient-to-r from-rm-sand via-rm-sand/60 to-transparent lg:block" />
-          <div className="pointer-events-none absolute inset-x-0 -bottom-px h-1/5 bg-gradient-to-t from-rm-sand to-transparent lg:hidden" />
         </div>
 
         {/* Texto */}

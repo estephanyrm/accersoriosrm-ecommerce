@@ -34,11 +34,10 @@ const COIN_FACE = `${ASSETS}/moneda-rm.jpg`;
 
 /** Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto) */
 const JEWELS = [
-  { file: 'candongas', width: 1.05, wide: [-2.05, 1.75, 0.3], narrow: [-1.3, 1.85, 0.3] },
-  { file: 'fresa', width: 0.85, wide: [2.05, 1.85, 0.3], narrow: [1.2, 1.95, 0.3] },
-  { file: 'huggie', width: 0.85, wide: [-2.2, 0.35, 0.6], narrow: [-1.5, 0.45, 0.7] },
-  { file: 'pulsera-san-judas', width: 1.15, wide: [-1.55, -1.0, 1.3], narrow: [-0.95, -0.75, 1.4] },
-  { file: 'mariposa', width: 0.8, wide: [2.6, 0.75, 0.3], narrow: [1.65, 0.95, 0.5] },
+  { file: 'candongas-gruesas', width: 1.25, wide: [-2.05, 1.65, 0.3], narrow: [-1.5, 2.15, 0.3] },
+  { file: 'collar-tulipan', width: 1.3, wide: [2.0, 1.92, 0.1], narrow: [1.45, 2.4, 0.1] },
+  { file: 'pulsera-negra', width: 1.75, wide: [2.4, 1.02, 0.4], narrow: [1.75, 1.3, 0.6] },
+  { file: 'pulsera-roja', width: 1.55, wide: [-1.95, -1.05, 1.1], narrow: [-1.45, -0.95, 1.2] },
 ] as const;
 
 const ease = {
@@ -227,7 +226,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   const stone = ivoryStoneMaterial();
   const backArch = new THREE.Mesh(
     new THREE.ShapeGeometry(archShape(2.5, 3.5), 48),
-    new THREE.MeshStandardMaterial({ color: 0xe8d2a6, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0xe9d29c, roughness: 1 }),
   );
   backArch.position.set(0.75, -1.3, -2.3);
   backArch.receiveShadow = true;
@@ -301,21 +300,43 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   // ── Moneda con el logo y su pedestal ───────────────────────────────────
   const COIN_R = 0.42;
   const COIN_T = 0.075;
-  const coinEdge = new THREE.MeshPhysicalMaterial({ color: 0xd2a24c, metalness: 1, roughness: 0.25, bumpMap: coinEdgeBump(), bumpScale: 2 });
-  const coinFace = new THREE.MeshPhysicalMaterial({ metalness: 0.35, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.6 });
+  const coinEdge = new THREE.MeshPhysicalMaterial({ color: 0xe0b45a, metalness: 1, roughness: 0.18, bumpMap: coinEdgeBump(), bumpScale: 2, envMapIntensity: 1.6, emissive: 0x5a3c0c });
+  const coinFace = new THREE.MeshPhysicalMaterial({
+    metalness: 0.55,
+    roughness: 0.28,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.3,
+    emissive: 0x3a2808,
+  });
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_T, 128, 1), coinEdge);
   coin.castShadow = true;
-  // Caras como discos aparte: su UV es la estándar, así "RM" se lee derecho y sin espejo
+  // Caras como discos aparte: su UV es la estándar, así "RM" se lee derecho y sin espejo.
+  // La de atrás lleva la imagen girada media vuelta para que al girar también se lea derecho.
   const disc = new THREE.CircleGeometry(COIN_R * 0.995, 128);
+  const backDisc = disc.clone();
+  const uv = backDisc.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - uv.getX(i), 1 - uv.getY(i));
   for (const side of [1, -1]) {
-    const face = new THREE.Mesh(disc, coinFace);
+    const face = new THREE.Mesh(side === 1 ? disc : backDisc, coinFace);
     face.rotation.x = -side * (Math.PI / 2);
     face.position.y = side * (COIN_T / 2 + 0.001);
     coin.add(face);
   }
   coin.position.set(0, -20, 0); // fuera de vista hasta que cargue todo
+  coin.rotation.order = 'YXZ'; // así el giro en reposo es alrededor del eje vertical
   scene.add(coin);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.75, 96), stone);
+  // Brillo de la moneda: halo cálido detrás y la moneda un poco más luminosa en reposo
+  // (sin luz extra: una PointLight más bajaba la escena a pocos cuadros por segundo)
+  const halo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: sparkleSprite(), color: 0xffe2a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  halo.scale.setScalar(2.4);
+  scene.add(halo);
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.72, 0.72, 0.7, 96),
+    new THREE.MeshStandardMaterial({ color: 0xf1e5cb, roughness: 0.4 }),
+  );
   pedestal.castShadow = pedestal.receiveShadow = true;
   scene.add(pedestal);
   const coinRest = new THREE.Vector3();
@@ -392,7 +413,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   let landed = false;
   let revealT = -1;
   let restT = 0;
-  let clock = 0;
+  let spin = 0;
+  const haloOffset = new THREE.Vector3(0, 0, -0.15);
   let narrow = false;
   const flashOffset = new THREE.Vector3(0, 0.5, 0.3);
   const restart = () => {
@@ -402,7 +424,6 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
 
   const update = (dt: number) => {
     t += dt;
-    clock += dt;
     const phase = tossPose(coin, t, coinFrom, coinRest, COIN_R, coinRest.y + COIN_T / 2);
     if (!landed && phase === 'bounce') {
       landed = true;
@@ -411,13 +432,21 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     }
     if (phase === 'rest') {
       // La moneda se levanta y se pone de frente para mostrar el logo
+      // y queda girando sobre su eje vertical (lo único que se mueve todo el tiempo)
       restT += dt;
       const k = ease.inOut(clamp01((restT - 0.35) / 1.1));
-      coin.position.y += 0.55 * k + Math.sin(clock * 0.9) * 0.035 * k;
-      coin.rotation.set((Math.PI / 2) * k, Math.sin(clock * 0.55) * 0.35 * k, 0);
+      spin += dt * 1.25 * k;
+      coin.position.y += 0.38 * k;
+      coin.rotation.set((Math.PI / 2) * k, spin, 0);
     } else {
       restT = 0;
+      spin = 0;
     }
+    const glow = phase === 'rest' ? ease.inOut(clamp01((restT - 0.6) / 1.2)) : 0;
+    halo.position.copy(coin.position).add(haloOffset);
+    (halo.material as THREE.SpriteMaterial).opacity = glow * 0.85;
+    coinFace.emissiveIntensity = 1 + glow * 1.4;
+    coinEdge.emissiveIntensity = glow * 0.6;
 
     // Revelación de la modelo, de abajo hacia arriba
     const k = revealT < 0 ? 0 : ease.inOut(clamp01((revealT - 0.15) / 1.5));
@@ -436,7 +465,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     jewels.forEach((j, i) => {
       const appear = revealT < 0 ? 0 : clamp01((revealT - 1.0 - i * 0.14) / 0.8);
       j.lift += ((j === hovered ? 1 : 0) - j.lift) * Math.min(1, dt * 10);
-      const size = (narrow ? (i === 4 ? 0.9 : 1) : 1) * (1 + j.lift * 0.1);
+      const size = (narrow ? 0.78 : 1) * (1 + j.lift * 0.1);
       j.group.scale.setScalar(Math.max(0.0001, ease.outBack(appear) * size));
       const [x, y, z] = narrow ? j.narrow : j.wide;
       j.group.position.set(x, y + j.lift * 0.08, z + j.lift * 0.15);

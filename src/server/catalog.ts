@@ -244,13 +244,12 @@ export async function getHeroSlides() {
 export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];
 
 /** Joyas del banner principal: archivo de la imagen → producto de la tienda */
-export const HERO_JEWEL_PRODUCTS = {
-  candongas: 'candongas-circonias-set',
-  fresa: 'aretes-fresa',
-  huggie: 'topos-huggie-circonias',
-  'pulsera-san-judas': 'pulsera-san-judas-verde',
-  mariposa: 'set-mariposa-rosa',
-} as const;
+export const HERO_JEWEL_PRODUCTS: Record<string, string> = {
+  'candongas-gruesas': 'candongas-gruesas-doradas',
+  'collar-tulipan': 'set-tulipan',
+  'pulsera-roja': 'pulsera-roja-balines-dorados',
+  // La pulsera negra con balines oro rosa aún no está en el catálogo: sin etiqueta ni enlace
+};
 
 export type HeroJewelInfo = { name: string; price: number; href: string };
 
