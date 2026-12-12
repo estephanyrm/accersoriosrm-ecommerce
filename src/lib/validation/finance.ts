@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { isYMD } from '@/lib/dates';
 import { OFFLINE_CHANNELS, OFFLINE_PAYMENT_METHODS } from '@/lib/labels';
 
+// Mensajes de validación en español
+z.config(z.locales.es());
+
 const money = (label: string) =>
   z.coerce.number<string | number>().int(`${label}: solo números enteros`).min(0, `${label} no puede ser negativo`).max(100_000_000);
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform(v => v || null);

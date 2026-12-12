@@ -4,10 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { DEFAULT_HERO_IMAGE } from '@/lib/hero';
 import { cn } from '@/lib/utils';
 import type { HeroSlideData } from '@/server/catalog';
-
-const FALLBACK_IMAGE = '/img/hero/joyas-rm-travertino.webp';
 
 function supportsWebGL() {
   try {
@@ -78,7 +77,7 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
             className="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#f7efe2_0%,#ecdfca_45%,#e2d0b4_100%)]"
           />
           {state === 'fallback' && (
-            <Image src={FALLBACK_IMAGE} alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
+            <Image src={slide?.mediaUrl || DEFAULT_HERO_IMAGE} alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
           )}
           <div
             ref={canvasRef}

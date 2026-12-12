@@ -15,7 +15,7 @@ export default async function NewProductPage() {
   ]);
   return (
     <>
-      <PageHeader title="Nuevo producto" description="Se crea como borrador hasta que lo publiques." />
+      <PageHeader title="Nuevo producto" description="Se crea como borrador hasta que lo publiques." back={{ href: '/admin/productos', label: 'Volver a productos' }} />
       <div className="p-6 lg:p-10">
         <ProductForm
           categories={categories}

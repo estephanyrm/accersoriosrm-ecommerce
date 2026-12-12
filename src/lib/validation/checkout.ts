@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { DEPARTMENT_NAMES } from '@/lib/colombia';
 
+// Mensajes de validación en español
+z.config(z.locales.es());
+
 export const ONLINE_METHODS = ['WOMPI'] as const;
 export const MANUAL_METHODS = ['BANK_TRANSFER', 'NEQUI', 'DAVIPLATA'] as const;
 export const CHECKOUT_METHODS = [...ONLINE_METHODS, ...MANUAL_METHODS] as const;

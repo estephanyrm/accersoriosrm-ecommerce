@@ -162,7 +162,9 @@ export default async function OrderDetailPage({ params }: PageProps<'/admin/pedi
 
           <section className="space-y-1 rounded-xl border bg-white p-5 text-sm">
             <h2 className="mb-3 text-lg">Cliente</h2>
-            <p className="font-medium">{order.customer.fullName ?? order.shippingName}</p>
+            <Link href={`/admin/clientas/${order.customer.id}`} className="font-medium hover:underline">
+              {order.customer.fullName ?? order.shippingName ?? 'Ver ficha'}
+            </Link>
             <p>{order.customer.email}</p>
             {order.shippingPhone && (
               <p>

@@ -28,6 +28,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
     <>
       <PageHeader
         title={product.name}
+        back={{ href: '/admin/productos', label: 'Volver a productos' }}
         description={`Actualizado ${product.updatedAt.toLocaleDateString('es-CO')}`}
         actions={
           product.status === 'ACTIVE' && (

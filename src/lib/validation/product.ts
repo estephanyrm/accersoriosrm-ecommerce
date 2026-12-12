@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Mensajes de validación en español
+z.config(z.locales.es());
+
 const money = (label: string) => z.coerce.number<string | number>().int(`${label}: solo números enteros`).min(0, `${label} no puede ser negativo`).max(50_000_000);
 const optionalMoney = z.preprocess(v => (v === '' || v === null || v === undefined ? undefined : v), money('Precio').optional());
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform(v => v || null);

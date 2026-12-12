@@ -100,11 +100,10 @@ export const ProductForm = ({
         return;
       }
       toast.success(isNew ? 'Producto creado' : 'Cambios guardados');
-      if (isNew) router.replace(`/admin/productos/${result.id}`);
-      else {
-        form.reset(values);
-        router.refresh();
-      }
+      // Al guardar vuelve a la lista de productos
+      form.reset(values);
+      router.push('/admin/productos');
+      router.refresh();
     });
 
   return (
