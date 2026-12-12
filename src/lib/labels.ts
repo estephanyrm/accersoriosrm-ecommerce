@@ -79,3 +79,9 @@ export const ACQUISITION_SOURCE: Record<AcquisitionSource, string> = {
   INSTAGRAM: 'Instagram',
   FAIR: 'Feria',
 };
+
+/** Roles del equipo y lo que puede hacer cada uno */
+export const TEAM_ROLE_INFO = {
+  OPERATOR: { title: 'Operador', hint: 'Pedidos, productos, inventario, clientas, envíos y portada. No ve finanzas, egresos, cupones ni equipo.' },
+  SUPER_ADMIN: { title: 'Administradora', hint: 'Acceso completo, incluidas las finanzas y el equipo.' },
+} as const;
