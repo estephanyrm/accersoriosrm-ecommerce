@@ -49,7 +49,7 @@ export const Newsletter = () => {
           10 % de descuento en tu primera compra
         </h2>
         <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-          Suscríbete y recibe lanzamientos, preventas y promociones exclusivas antes que nadie.
+          Únete al club RM y sé la primera en conocer cada lanzamiento, preventa y promoción.
         </p>
 
         {coupon ? (

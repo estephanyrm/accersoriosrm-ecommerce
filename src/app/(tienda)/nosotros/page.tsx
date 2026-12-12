@@ -70,7 +70,7 @@ export default function AboutPage() {
       </section>
 
       <section className="container grid gap-10 py-16 md:grid-cols-[2fr_3fr] md:gap-16 md:py-24">
-        <h2 className="text-3xl leading-tight md:text-4xl">Cada pieza es única</h2>
+        <h2 className="text-3xl leading-tight md:text-4xl">Hechas con detalle, pensadas para durar</h2>
         <div className="max-w-2xl space-y-5 text-lg text-muted-foreground">
           <p>
             Diseñamos y armamos cada accesorio a mano, cuidando ese detalle que lo hace distinto. Nos mueve el diseño propio y

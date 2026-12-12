@@ -1,6 +1,6 @@
 import { CategoryGrid } from '@/components/home/CategoryGrid';
 import { CollectionTrio } from '@/components/home/CollectionTrio';
-import { Hero } from '@/components/home/Hero';
+import { Hero3D } from '@/components/home/Hero3D';
 import { InstagramStrip } from '@/components/home/InstagramStrip';
 import { Newsletter } from '@/components/home/Newsletter';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
@@ -13,7 +13,7 @@ export default async function HomePage() {
   return (
     <main className="flex-1">
       <h1 className="sr-only">Accesorios RM: bisutería, pulseras, anillos, aretes y collares en Pereira</h1>
-      <Hero slides={slides} />
+      <Hero3D slide={slides[0]} />
       <CategoryGrid />
       <ProductShowcase kind="bestSellers" title="Los más vendidos" href="/tienda" />
       <CollectionTrio />

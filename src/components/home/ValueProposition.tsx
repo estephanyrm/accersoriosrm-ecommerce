@@ -30,7 +30,7 @@ export const ValueProposition = () => (
     <div className="container grid gap-12 py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
       <Reveal>
         <h2 id="propuesta" className="text-3xl md:text-4xl">
-          Joyas pensadas para acompañarte <span className="text-rm-gold-light italic">todos los días</span>
+          Belleza que se nota, <span className="text-rm-gold-light italic">calidad que perdura</span>
         </h2>
       </Reveal>
       <ul className="grid gap-8 sm:grid-cols-2">
