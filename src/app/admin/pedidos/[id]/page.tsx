@@ -58,7 +58,7 @@ export default async function OrderDetailPage({ params }: PageProps<'/admin/pedi
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{item.productName}</p>
                     <p className="text-xs text-muted-foreground">
-                      {item.variantName} · SKU {item.sku}
+                      {[item.variantName, item.sku && `SKU ${item.sku}`].filter(Boolean).join(' · ') || 'Fuera del catálogo'}
                     </p>
                   </div>
                   <span className="text-muted-foreground">
@@ -175,19 +175,24 @@ export default async function OrderDetailPage({ params }: PageProps<'/admin/pedi
               </p>
             )}
             {order.customer.documentId && <p className="text-muted-foreground">C.C. {order.customer.documentId}</p>}
-            <p className="pt-2 text-xs text-muted-foreground">{order.customer._count.orders} pedidos en total</p>
+            <p className="pt-2 text-xs text-muted-foreground">{order.customer._count.orders} {order.customer._count.orders === 1 ? 'pedido' : 'pedidos'} en total</p>
           </section>
 
           <section className="rounded-xl border bg-white p-5 text-sm">
             <h2 className="mb-3 text-lg">Envío</h2>
-            <address className="space-y-0.5 not-italic">
-              <p className="font-medium">{order.shippingName}</p>
-              <p>{order.shippingLine1}</p>
-              {order.shippingLine2 && <p>{order.shippingLine2}</p>}
-              <p>
-                {order.shippingCity}, {order.shippingDepartment}
+            {order.shippingLine1 ? (
+              <address className="space-y-0.5 not-italic">
+                <p className="font-medium">{order.shippingName}</p>
+                <p>{order.shippingLine1}</p>
+                {order.shippingLine2 && <p>{order.shippingLine2}</p>}
+                <p>{[order.shippingCity, order.shippingDepartment].filter(Boolean).join(', ')}</p>
+              </address>
+            ) : (
+              <p className="text-muted-foreground">
+                {order.channel === 'WEB' ? 'Sin dirección registrada.' : `Venta por ${SALES_CHANNEL[order.channel]}, sin dirección de envío.`}
+                {order.shippingCity && ` Ciudad: ${order.shippingCity}.`}
               </p>
-            </address>
+            )}
             {order.shippingNotes && <p className="mt-2 rounded-lg bg-rm-cream p-2 text-muted-foreground">“{order.shippingNotes}”</p>}
             {order.trackingNumber && (
               <p className="mt-3">

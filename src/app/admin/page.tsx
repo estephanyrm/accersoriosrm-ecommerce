@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
 import { OrderStatus, Prisma } from '@/generated/prisma/client';
-import { startOfDayCO, startOfMonthCO } from '@/lib/dates';
+import { monthStartYMD, startOfDayCO, startOfMonthCO, todayCO } from '@/lib/dates';
 import { formatCOP, formatDate } from '@/lib/format';
 import { ORDER_STATUS } from '@/lib/labels';
 import { db } from '@/server/db';
+import { getFinanceReport } from '@/server/finance';
 import { orderLabel } from '@/server/orders';
 import { requireStaff } from '@/server/session';
 
@@ -34,7 +35,13 @@ export default async function DashboardPage() {
       ORDER BY v.stock ASC, p.name LIMIT 8`),
   ]);
 
+  const isAdmin = user.role === 'SUPER_ADMIN';
+  const finance = isAdmin ? await getFinanceReport({ from: monthStartYMD(todayCO(now)), to: todayCO(now) }) : null;
+
   const kpis = [
+    ...(finance
+      ? [{ label: 'Ganancia neta del mes', value: formatCOP(finance.netProfit), hint: `Margen ${finance.netMargin.toLocaleString('es-CO')} % · ver finanzas`, icon: TrendingUp, href: '/admin/finanzas' }]
+      : []),
     { label: 'Ventas de hoy', value: formatCOP(today._sum.total ?? 0), hint: `${today._count} pedidos`, icon: TrendingUp },
     { label: 'Ventas del mes', value: formatCOP(month._sum.total ?? 0), hint: `${month._count} pedidos`, icon: TrendingUp },
     { label: 'Por preparar y enviar', value: toFulfil, hint: 'Pagados o en preparación', icon: PackageOpen, href: '/admin/pedidos?estado=PAID' },
@@ -45,7 +52,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader title={`Hola, ${user.name.split(' ')[0]}`} description={`Resumen al ${formatDate(now, { dateStyle: 'full' })}`} />
       <div className="space-y-8 p-6 lg:p-10">
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className={`grid gap-4 sm:grid-cols-2 ${finance ? 'xl:grid-cols-5' : 'xl:grid-cols-4'}`}>
           {kpis.map(k => {
             const body = (
               <>

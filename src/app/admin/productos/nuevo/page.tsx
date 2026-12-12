@@ -2,19 +2,24 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { ProductForm } from '@/components/admin/ProductForm';
 import { db } from '@/server/db';
+import { getBusinessSettings } from '@/server/finance';
 import { requireStaff } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Nuevo producto' };
 
 export default async function NewProductPage() {
   await requireStaff(undefined, '/admin/productos/nuevo');
-  const categories = await db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } });
+  const [categories, settings] = await Promise.all([
+    db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
+    getBusinessSettings(),
+  ]);
   return (
     <>
       <PageHeader title="Nuevo producto" description="Se crea como borrador hasta que lo publiques." />
       <div className="p-6 lg:p-10">
         <ProductForm
           categories={categories}
+          defaultMargin={settings.defaultMarginPercent}
           defaultValues={{
             name: '',
             slug: '',

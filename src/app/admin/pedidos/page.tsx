@@ -1,4 +1,4 @@
-import { FileCheck2, Search } from 'lucide-react';
+import { FileCheck2, Plus, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
@@ -62,7 +62,15 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/ped
 
   return (
     <>
-      <PageHeader title="Pedidos" description="Gestiona pagos, preparación y despachos." />
+      <PageHeader
+        title="Pedidos"
+        description="Gestiona pagos, preparación y despachos."
+        actions={
+          <Link href="/admin/pedidos/nueva-venta" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-rm-navy px-3 text-sm font-medium text-white hover:bg-rm-ink">
+            <Plus className="size-4" /> Nueva venta
+          </Link>
+        }
+      />
       <div className="space-y-5 p-6 lg:p-10">
         <div className="flex flex-wrap items-center gap-3">
           <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-1.5">
