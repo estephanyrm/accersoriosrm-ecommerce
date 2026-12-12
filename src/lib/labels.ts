@@ -1,4 +1,4 @@
-import type { ExpenseCategory, OrderStatus, PaymentMethod, PaymentStatus, Role, SalesChannel } from '@/generated/prisma/enums';
+import type { AcquisitionSource, ExpenseCategory, OrderStatus, PaymentMethod, PaymentStatus, Role, SalesChannel } from '@/generated/prisma/enums';
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: string }> = {
   PENDING_PAYMENT: { label: 'Pendiente de pago', tone: 'bg-amber-100 text-amber-900' },
@@ -69,3 +69,13 @@ export const EXPENSE_CATEGORY: Record<ExpenseCategory, string> = {
 export const OFFLINE_CHANNELS = ['WHATSAPP', 'INSTAGRAM', 'IN_STORE', 'FAIR'] as const satisfies readonly SalesChannel[];
 /** Medios de pago de una venta por fuera de la web */
 export const OFFLINE_PAYMENT_METHODS = ['CASH', 'NEQUI', 'DAVIPLATA', 'BANK_TRANSFER'] as const satisfies readonly PaymentMethod[];
+
+/** Cómo llegó cada clienta */
+export const ACQUISITION_SOURCE: Record<AcquisitionSource, string> = {
+  WEB_CHECKOUT: 'Compra en la web',
+  NEWSLETTER: 'Newsletter',
+  ASSISTED_SALE: 'Venta en persona',
+  WHATSAPP: 'WhatsApp',
+  INSTAGRAM: 'Instagram',
+  FAIR: 'Feria',
+};
