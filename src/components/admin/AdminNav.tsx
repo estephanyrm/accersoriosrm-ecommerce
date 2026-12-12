@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutDashboard, type LucideIcon, Package, PiggyBank, ReceiptText, ShoppingBag, Warehouse } from 'lucide-react';
+import { LayoutDashboard, LayoutGrid, type LucideIcon, Package, PiggyBank, ReceiptText, ShoppingBag, Warehouse } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
@@ -12,6 +12,7 @@ export const ADMIN_NAV: Item[] = [
   { href: '/admin', label: 'Resumen', icon: LayoutDashboard },
   { href: '/admin/pedidos', label: 'Pedidos', icon: ShoppingBag },
   { href: '/admin/productos', label: 'Productos', icon: Package },
+  { href: '/admin/categorias', label: 'Categorías', icon: LayoutGrid },
   { href: '/admin/inventario', label: 'Inventario', icon: Warehouse },
   { href: '/admin/finanzas', label: 'Finanzas', icon: PiggyBank, roles: ['SUPER_ADMIN'] },
   { href: '/admin/egresos', label: 'Egresos', icon: ReceiptText, roles: ['SUPER_ADMIN'] },
