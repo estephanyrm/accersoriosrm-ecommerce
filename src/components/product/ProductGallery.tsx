@@ -22,7 +22,7 @@ export const ProductGallery = ({ media, name }: { media: Media[]; name: string }
                 aria-label={`Ver ${m.type === 'VIDEO' ? 'video' : 'imagen'} ${i + 1}`}
                 aria-current={i === active}
                 className={cn(
-                  'relative block size-18 shrink-0 overflow-hidden rounded-md border-2 bg-rm-sand transition-colors',
+                  'relative block size-18 shrink-0 overflow-hidden border-2 bg-rm-sand transition-colors',
                   i === active ? 'border-rm-gold' : 'border-transparent hover:border-border',
                 )}
               >
@@ -37,7 +37,7 @@ export const ProductGallery = ({ media, name }: { media: Media[]; name: string }
         </ul>
       )}
 
-      <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-xl bg-rm-sand">
+      <div className="relative aspect-[3/4] flex-1 overflow-hidden bg-rm-sand">
         {current?.type === 'VIDEO' ? (
           <video
             key={current.url}

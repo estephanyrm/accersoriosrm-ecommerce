@@ -30,7 +30,7 @@ export const ProductShowcase = async ({
             Ver más
           </Link>
         </Reveal>
-        <ul className={cn('grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5', products.length === 3 ? 'md:grid-cols-3' : 'lg:grid-cols-4')}>
+        <ul className={cn('grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5', products.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4')}>
           {products.map((p, i) => (
             <Reveal as="li" key={p.id} delay={i * 90}>
               <ProductCard product={p} />
