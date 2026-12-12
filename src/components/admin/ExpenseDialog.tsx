@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { EXPENSE_CATEGORY } from '@/lib/labels';
+import { uploadAdminFile } from '@/lib/upload-client';
 import { EXPENSE_CATEGORIES, type ExpenseInput } from '@/lib/validation/finance';
 import { deleteExpense, saveExpense } from '@/server/actions/admin-finance';
 
@@ -51,15 +52,15 @@ export const ExpenseDialog = ({ expense, today }: { expense?: Values; today: str
     const f = list?.[0];
     if (!f) return;
     setUploading(true);
-    const body = new FormData();
-    body.set('file', f);
-    body.set('folder', 'egresos');
-    const res = await fetch('/api/admin/uploads', { method: 'POST', body });
-    const json = (await res.json().catch(() => ({}))) as { url?: string; publicId?: string; error?: string };
-    setUploading(false);
-    if (file.current) file.current.value = '';
-    if (!res.ok || !json.url) return void toast.error(json.error ?? 'No se pudo subir la factura');
-    setValues(v => ({ ...v, receiptUrl: json.url!, receiptPublicId: json.publicId ?? null }));
+    try {
+      const { url, publicId } = await uploadAdminFile(f, 'egresos');
+      setValues(v => ({ ...v, receiptUrl: url, receiptPublicId: publicId }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo subir la factura');
+    } finally {
+      setUploading(false);
+      if (file.current) file.current.value = '';
+    }
   };
 
   const submit = (e: React.FormEvent) => {

@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { FINISH_LABELS } from '@/lib/catalog';
 import { formatCOP } from '@/lib/format';
 import { slugify } from '@/lib/slug';
+import { uploadAdminFile } from '@/lib/upload-client';
 import { cn } from '@/lib/utils';
 import { productSchema, type ProductData, type ProductInput } from '@/lib/validation/product';
 import { saveProduct } from '@/server/actions/admin-products';
@@ -75,16 +76,19 @@ export const ProductForm = ({
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
     setUploading(true);
-    for (const file of Array.from(files)) {
-      const body = new FormData();
-      body.set('file', file);
-      const res = await fetch('/api/admin/uploads', { method: 'POST', body });
-      const json = (await res.json()) as { url?: string; publicId?: string; error?: string };
-      if (!res.ok || !json.url) toast.error(`${file.name}: ${json.error ?? 'error al subir'}`);
-      else media.append({ type: 'IMAGE', url: json.url, publicId: json.publicId ?? null, alt: getValues('name') });
+    try {
+      for (const file of Array.from(files)) {
+        try {
+          const { url, publicId } = await uploadAdminFile(file);
+          media.append({ type: 'IMAGE', url, publicId, alt: getValues('name') });
+        } catch (error) {
+          toast.error(`${file.name}: ${error instanceof Error ? error.message : 'No se pudo subir'}`);
+        }
+      }
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = '';
     }
-    setUploading(false);
-    if (fileInput.current) fileInput.current.value = '';
   };
 
   const onSubmit = (values: ProductInput) =>

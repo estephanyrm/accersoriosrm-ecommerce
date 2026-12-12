@@ -1,3 +1,4 @@
+import { AssistantWidget } from '@/components/assistant/AssistantWidget';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartHydration } from '@/components/cart/CartHydration';
 import { Footer } from '@/components/shared/Footer';
@@ -14,6 +15,7 @@ export default function StoreLayout({ children }: LayoutProps<'/'>) {
       </div>
       <CartDrawer />
       <CartHydration />
+      <AssistantWidget />
     </>
   );
 }

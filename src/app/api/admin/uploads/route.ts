@@ -1,5 +1,5 @@
 import { getSession, isStaff } from '@/server/session';
-import { uploadFile } from '@/server/uploads';
+import { uploadErrorMessage, uploadFile } from '@/server/uploads';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -24,6 +24,6 @@ export async function POST(request: Request) {
     return Response.json(result);
   } catch (error) {
     console.error('[admin-upload]', error);
-    return Response.json({ error: 'No se pudo subir la imagen' }, { status: 500 });
+    return Response.json({ error: uploadErrorMessage(error, 'No se pudo guardar el archivo. Intenta de nuevo.') }, { status: 500 });
   }
 }

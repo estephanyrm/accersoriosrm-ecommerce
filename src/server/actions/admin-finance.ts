@@ -15,6 +15,7 @@ import { expenseSchema, manualSaleSchema, marginSchema, type ExpenseInput, type 
 import { db } from '../db';
 import { invalidateOrderProducts, newPaymentReference, newToken, orderLabel } from '../orders';
 import { assertStaff } from '../session';
+import { deleteStoredFiles } from '../uploads';
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
@@ -37,8 +38,10 @@ export async function saveExpense(input: ExpenseInput): Promise<Result> {
   const values = { ...data, date: ymdToDbDate(date), receiptPublicId: data.receiptUrl ? (data.receiptPublicId ?? null) : null };
 
   if (id) {
-    const { count } = await db.expense.updateMany({ where: { id }, data: values });
-    if (!count) return { ok: false, error: 'El egreso ya no existe' };
+    const previous = await db.expense.findUnique({ where: { id }, select: { receiptUrl: true } });
+    if (!previous) return { ok: false, error: 'El egreso ya no existe' };
+    await db.expense.update({ where: { id }, data: values });
+    if (previous.receiptUrl !== values.receiptUrl) await deleteStoredFiles([previous.receiptUrl]);
   } else {
     await db.expense.create({ data: { ...values, createdById: user.id } });
   }
@@ -47,8 +50,11 @@ export async function saveExpense(input: ExpenseInput): Promise<Result> {
 
 export async function deleteExpense(id: string): Promise<Result> {
   await assertAdmin();
-  const { count } = await db.expense.deleteMany({ where: { id } });
-  return count ? { ok: true } : { ok: false, error: 'El egreso ya no existe' };
+  const expense = await db.expense.findUnique({ where: { id }, select: { receiptUrl: true } });
+  if (!expense) return { ok: false, error: 'El egreso ya no existe' };
+  await db.expense.delete({ where: { id } });
+  await deleteStoredFiles([expense.receiptUrl]);
+  return { ok: true };
 }
 
 // ── Ajustes ────────────────────────────────────────────────────────────

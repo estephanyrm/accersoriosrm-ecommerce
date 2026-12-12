@@ -57,3 +57,29 @@ export const MANUAL_PAYMENT_INSTRUCTIONS = {
 } as const;
 
 export type ManualPaymentMethod = keyof typeof MANUAL_PAYMENT_INSTRUCTIONS;
+
+/**
+ * Datos que usa el asistente con IA para responder. Lo que esté vacío ('') el asistente
+ * no lo afirma: le sugiere a la clienta escribir por WhatsApp. POR CONFIGURAR.
+ */
+export const STORE_FAQ = {
+  /** Material base de las piezas doradas, p. ej. 'Acero inoxidable 316L con baño en oro de 18k' */
+  baseMaterial: '',
+  /** Si se oxidan o cambian de color con el uso, y en qué condiciones */
+  tarnish: '',
+  /** Si se pueden mojar (ducha, piscina, mar) */
+  water: '',
+  /** Si son hipoalergénicas / aptas para piel sensible */
+  hypoallergenic: '',
+  /** Cuidado general de las piezas */
+  care: 'Evita el contacto con perfumes, cremas y cloro. Guarda cada pieza en su bolsita individual, lejos de la humedad. Límpiala con un paño suave y seco.',
+  /** Guías de tallas */
+  ringSizes:
+    'Mide el diámetro interno de un anillo que te quede bien. 16,5 mm = talla 6 · 17,3 mm = talla 7 · 18,1 mm = talla 8 · 18,9 mm = talla 9.',
+  braceletSizes:
+    'Mide el contorno de tu muñeca con una cinta métrica y súmale 1 cm para un ajuste cómodo. Las pulseras ajustables se adaptan de 15 a 20 cm.',
+  /** Empaque y regalos */
+  packaging: '',
+  /** Venta al por mayor */
+  wholesale: '',
+};
