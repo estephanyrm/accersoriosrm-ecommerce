@@ -143,7 +143,10 @@ export const DeleteButton = ({
         start(async () => {
           if (!window.confirm(confirm)) return;
           const result = await action();
-          if (!result.ok) return void toast.error(result.error ?? 'No se pudo eliminar');
+          if (!result.ok) {
+            toast.error(result.error ?? 'No se pudo eliminar');
+            return router.refresh();
+          }
           toast.success(success);
           router.refresh();
         })
