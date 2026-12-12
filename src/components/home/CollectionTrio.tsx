@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { Reveal } from '@/components/motion/Reveal';
 
 const collections = [
-  { title: 'Novedades', href: '/tienda?orden=novedades', image: '/img/instagram/pulsera-multicolor-medalla.jpg' },
-  { title: 'Más vendidos', href: '/tienda', image: '/img/instagram/brazalete-dorado.jpg' },
-  { title: 'Infaltables', href: '/pulseras', image: '/img/instagram/pulsera-negra-dije-dorado.jpg' },
+  { title: 'Novedades', href: '/tienda?orden=novedades', image: '/img/colecciones/novedades.jpg' },
+  { title: 'Más vendidos', href: '/tienda', image: '/img/colecciones/mas-vendidos.jpg' },
+  { title: 'Infaltables', href: '/pulseras', image: '/img/colecciones/infaltables.jpg' },
 ];
 
 /** Tres colecciones a pantalla completa con fotos verticales grandes */
