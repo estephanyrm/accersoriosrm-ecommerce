@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentMethod, PaymentStatus, Role, SalesChannel } from '@/generated/prisma/enums';
+import type { ExpenseCategory, OrderStatus, PaymentMethod, PaymentStatus, Role, SalesChannel } from '@/generated/prisma/enums';
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: string }> = {
   PENDING_PAYMENT: { label: 'Pendiente de pago', tone: 'bg-amber-100 text-amber-900' },
@@ -54,3 +54,18 @@ export const ROLE: Record<Role, string> = {
 /** Evita redirecciones abiertas: solo rutas internas */
 export const safeNext = (next: string | null | undefined, fallback: string) =>
   next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+
+export const EXPENSE_CATEGORY: Record<ExpenseCategory, string> = {
+  INVENTORY: 'Mercancía',
+  PACKAGING: 'Empaques',
+  ADVERTISING: 'Publicidad',
+  SHIPPING: 'Envíos',
+  PAYMENT_FEES: 'Comisiones de pago',
+  SOFTWARE: 'Software y herramientas',
+  OTHER: 'Otros',
+};
+
+/** Canales para registrar ventas hechas por fuera de la tienda web */
+export const OFFLINE_CHANNELS = ['WHATSAPP', 'INSTAGRAM', 'IN_STORE', 'FAIR'] as const satisfies readonly SalesChannel[];
+/** Medios de pago de una venta por fuera de la web */
+export const OFFLINE_PAYMENT_METHODS = ['CASH', 'NEQUI', 'DAVIPLATA', 'BANK_TRANSFER'] as const satisfies readonly PaymentMethod[];

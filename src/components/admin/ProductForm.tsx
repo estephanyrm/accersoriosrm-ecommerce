@@ -33,9 +33,12 @@ const Section = ({ title, description, children }: { title: string; description?
 export const ProductForm = ({
   defaultValues,
   categories,
+  defaultMargin,
 }: {
   defaultValues: ProductInput;
   categories: { id: string; name: string }[];
+  /** % de ganancia del negocio (Finanzas) */
+  defaultMargin: number;
 }) => {
   const router = useRouter();
   const [saving, startSave] = useTransition();
@@ -57,6 +60,9 @@ export const ProductForm = ({
   const media = useFieldArray({ control, name: 'media', keyName: 'key' });
   const [price, costPrice] = useWatch({ control, name: ['price', 'costPrice'] });
   const margin = Number(price) > 0 ? Math.round(((Number(price) - Number(costPrice || 0)) / Number(price)) * 100) : 0;
+  const cost = Number(costPrice) || 0;
+  /** Precio que deja el % de ganancia del negocio, redondeado hacia arriba a 500 pesos */
+  const suggestedPrice = cost > 0 ? Math.ceil(cost / (1 - defaultMargin / 100) / 500) * 500 : 0;
 
   const err = (path: string) => {
     const parts = path.split('.');
@@ -326,10 +332,24 @@ export const ProductForm = ({
           <div>
             <Label htmlFor="costPrice">Costo unitario</Label>
             <Input id="costPrice" inputMode="numeric" className="mt-1 bg-white!" {...register('costPrice')} />
-            <p className={cn('mt-1 text-xs', margin < 30 ? 'text-amber-700' : 'text-muted-foreground')}>
-              Margen bruto: {margin} % · Ganancia {formatCOP(Math.max(0, Number(price || 0) - Number(costPrice || 0)))} por unidad
-            </p>
+            {cost > 0 ? (
+              <p className={cn('mt-1 text-xs', margin < 30 ? 'text-amber-700' : 'text-muted-foreground')}>
+                Ganancia {formatCOP(Math.max(0, Number(price || 0) - cost))} por unidad · {margin} % del precio
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-muted-foreground">Sin costo, Finanzas estima la ganancia con tu {defaultMargin} %.</p>
+            )}
           </div>
+          {suggestedPrice > 0 && suggestedPrice !== Number(price) && (
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-rm-cream px-3 py-2 text-sm">
+              <span>
+                Con tu {defaultMargin} % de ganancia: <strong className="font-medium tabular-nums">{formatCOP(suggestedPrice)}</strong>
+              </span>
+              <Button type="button" size="sm" variant="outline" onClick={() => setValue('price', suggestedPrice, { shouldDirty: true, shouldValidate: true })}>
+                Usar
+              </Button>
+            </div>
+          )}
         </Section>
 
         <Section title="Vitrinas de la página de inicio">

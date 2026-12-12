@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { ProductForm } from '@/components/admin/ProductForm';
 import { db } from '@/server/db';
+import { getBusinessSettings } from '@/server/finance';
 import { requireStaff } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Editar producto' };
@@ -12,12 +13,13 @@ export const metadata: Metadata = { title: 'Editar producto' };
 export default async function EditProductPage({ params }: PageProps<'/admin/productos/[id]'>) {
   const { id } = await params;
   await requireStaff(undefined, `/admin/productos/${id}`);
-  const [product, categories] = await Promise.all([
+  const [product, categories, settings] = await Promise.all([
     db.product.findUnique({
       where: { id },
       include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } } },
     }),
     db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
+    getBusinessSettings(),
   ]);
   if (!product) notFound();
 
@@ -39,6 +41,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
         <ProductForm
           key={product.updatedAt.toISOString()}
           categories={categories}
+          defaultMargin={settings.defaultMarginPercent}
           defaultValues={{
             id: product.id,
             name: product.name,

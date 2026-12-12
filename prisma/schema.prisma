@@ -538,3 +538,11 @@ model Expense {
   @@index([date])
   @@index([category, date])
 }
+
+/// Ajustes del negocio (una sola fila, id "default")
+model BusinessSettings {
+  id                   String   @id @default("default")
+  /// % de ganancia sobre el precio de venta; estima el costo de las piezas sin costo registrado
+  defaultMarginPercent Int      @default(50)
+  updatedAt            DateTime @updatedAt
+}
