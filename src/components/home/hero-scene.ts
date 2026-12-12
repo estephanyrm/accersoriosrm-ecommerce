@@ -24,6 +24,7 @@ type Options = {
 const ASSETS = '/img/hero';
 const MODEL_IMAGE = `${ASSETS}/modelo.webp`;
 const COIN_FACE = `${ASSETS}/moneda-rm.jpg`;
+const BACKDROP = `${ASSETS}/fondo-difuminado.webp`;
 
 /** Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto) */
 const JEWELS = [
@@ -206,7 +207,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   scene.add(flash);
 
   // Piso y pared invisibles que solo reciben sombra
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14 }));
+  // depthWrite apagado: si no, el piso invisible tapa lo que baja de su nivel (p. ej. la pulsera)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14, depthWrite: false }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.3;
   floor.receiveShadow = true;
@@ -215,6 +217,35 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   wall.position.set(0, 3, -3.2);
   wall.receiveShadow = true;
   scene.add(wall);
+
+  // ── Fondo: pared de travertino con sombras de hojas, difuminada ────────
+  // Queda detrás de todo; al inclinar la escena se mueve menos que lo de adelante y da profundidad
+  const backdropMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthWrite: false });
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(17, 12.6), backdropMat);
+  backdrop.position.set(0, 0.4, -3.6);
+  backdrop.renderOrder = -1;
+  scene.add(backdrop);
+
+  // Destellos desenfocados (bokeh) entre el fondo y la modelo
+  const BOKEH = 16;
+  const bokehPos = new Float32Array(BOKEH * 3);
+  const bokehSeed = Array.from({ length: BOKEH }, () => Math.random() * Math.PI * 2);
+  for (let i = 0; i < BOKEH; i++) {
+    bokehPos.set([(Math.random() - 0.5) * 8, -1 + Math.random() * 4.2, -2.9 + Math.random() * 1.1], i * 3);
+  }
+  const bokehBase = bokehPos.slice();
+  const bokehGeo = new THREE.BufferGeometry();
+  bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos, 3));
+  const bokehMat = new THREE.PointsMaterial({
+    size: 0.55,
+    map: sparkleSprite(),
+    color: 0xfff1d0,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  scene.add(new THREE.Points(bokehGeo, bokehMat));
 
   // ── Arco de travertino detrás de la modelo ─────────────────────────────
   const stone = travertineMaterial();
@@ -461,6 +492,11 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
 
     view.ry += (target.ry - view.ry) * 0.05;
     view.rx += (target.rx - view.rx) * 0.05;
+    for (let i = 0; i < BOKEH; i++) {
+      bokehPos[i * 3] = bokehBase[i * 3] + Math.sin(clock * 0.15 + bokehSeed[i]) * 0.35;
+      bokehPos[i * 3 + 1] = bokehBase[i * 3 + 1] + Math.cos(clock * 0.12 + bokehSeed[i]) * 0.25;
+    }
+    bokehGeo.attributes.position.needsUpdate = true;
     updateDust(dt, clock);
   };
 
@@ -534,16 +570,20 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   Promise.all([
     new THREE.ImageLoader().loadAsync(MODEL_IMAGE),
     loadTexture(COIN_FACE),
+    loadTexture(BACKDROP),
     Promise.all(JEWELS.map(j => loadTexture(`${ASSETS}/joyas/${j.file}.webp`))),
   ])
-    .then(([modelImg, faceTex, jewelTex]) => {
+    .then(([modelImg, faceTex, backdropTex, jewelTex]) => {
       if (disposed) {
         faceTex.dispose();
+        backdropTex.dispose();
         jewelTex.forEach(tx => tx.dispose());
         return;
       }
       coinFace.map = faceTex;
       coinFace.needsUpdate = true;
+      backdropMat.map = backdropTex;
+      backdropMat.needsUpdate = true;
 
       const modelTex = fadedModelTexture(modelImg);
       const modelW = MODEL_H * (modelImg.width / modelImg.height);

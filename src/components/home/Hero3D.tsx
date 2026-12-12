@@ -88,7 +88,9 @@ export const Hero3D = ({ slide }: { slide: HeroSlideData | undefined }) => {
               state === 'ready' ? 'opacity-100' : 'opacity-0',
             )}
           />
-          <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/6 bg-gradient-to-r from-rm-sand to-transparent lg:block" />
+          {/* Difuminado hacia el color del texto: a la izquierda en pantalla ancha, abajo en celular y tablet */}
+          <div className="pointer-events-none absolute inset-y-0 -left-px hidden w-1/4 bg-gradient-to-r from-rm-sand via-rm-sand/60 to-transparent lg:block" />
+          <div className="pointer-events-none absolute inset-x-0 -bottom-px h-1/5 bg-gradient-to-t from-rm-sand to-transparent lg:hidden" />
         </div>
 
         {/* Texto */}
