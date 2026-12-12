@@ -398,8 +398,8 @@ const heroSlides = [
     highlight: 'natural',
     subtitle: 'Nuestra nueva línea de accesorios inspirada en la naturaleza.',
     ctaLabel: 'Ver colección',
-    ctaHref: '/collares',
-    mediaUrl: '/img/hero/brillo-natural.webp',
+    ctaHref: '/tienda',
+    mediaUrl: '/img/hero/joyas-rm-travertino.webp',
   },
   {
     title: 'Haz una declaración',
