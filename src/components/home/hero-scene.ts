@@ -35,8 +35,8 @@ const COIN_FACE = `${ASSETS}/moneda-rm.jpg`;
 /** Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto) */
 const JEWELS = [
   { file: 'candongas-gruesas', width: 1.25, wide: [-2.05, 1.65, 0.3], narrow: [-1.5, 2.15, 0.3] },
-  { file: 'collar-tulipan', width: 1.3, wide: [2.0, 1.92, 0.1], narrow: [1.45, 2.4, 0.1] },
-  { file: 'pulsera-negra', width: 1.75, wide: [2.4, 1.02, 0.4], narrow: [1.75, 1.3, 0.6] },
+  { file: 'collar-tulipan', width: 1.17, wide: [2.05, 2.2, 0.1], narrow: [1.45, 2.4, 0.1] },
+  { file: 'pulsera-negra', width: 1.6, wide: [2.55, 0.8, 0.4], narrow: [1.95, 1.3, 0.6] },
   { file: 'pulsera-roja', width: 1.55, wide: [-1.95, -1.05, 1.1], narrow: [-1.45, -0.95, 1.2] },
 ] as const;
 
@@ -212,12 +212,12 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
 
   // Piso y pared invisibles que solo reciben sombra
   // depthWrite apagado: si no, el piso invisible tapa lo que baja de su nivel (p. ej. la pulsera)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.1, depthWrite: false }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.3;
   floor.receiveShadow = true;
   scene.add(floor);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShadowMaterial({ opacity: 0.06 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShadowMaterial({ opacity: 0.1 }));
   wall.position.set(0, 3, -3.2);
   wall.receiveShadow = true;
   scene.add(wall);
@@ -472,8 +472,9 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     narrow = camera.aspect < 1.15;
-    // En lienzos angostos se abre el encuadre para que entre toda la escena
-    camera.zoom = Math.min(1, camera.aspect / 1.25);
+    // En lienzos angostos (tablet, laptop pequeño, celular) se abre el encuadre para que
+    // entre toda la escena; en pantallas anchas (aspecto ≥ 1,55) queda igual
+    camera.zoom = narrow ? Math.min(1, camera.aspect / 1.25) : Math.min(1, camera.aspect / 1.55);
     camera.updateProjectionMatrix();
     const cx = narrow ? 0.95 : 1.55;
     pedestal.position.set(cx, -0.92, 0.95);

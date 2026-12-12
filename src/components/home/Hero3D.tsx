@@ -91,14 +91,26 @@ export const Hero3D = ({ slide, jewels }: Props) => {
     <section
       ref={sectionRef}
       aria-label="Colección destacada"
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#eee6d6_0%,#e9dcbf_60%,#e6d6b0_100%)] lg:bg-[linear-gradient(100deg,#eee6d6_0%,#ebe1cb_38%,#e7d7b0_70%,#e3d1a2_100%)]"
+      className="relative isolate overflow-hidden bg-[#efe4cf]"
     >
+      {/* Fondo: crema detrás del texto que pasa a dorado bronce detrás de la animación.
+          En celular la animación va arriba, así que el degradado es vertical. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#b8945a_0%,#d9c092_38%,#efe4cf_60%,#efe4cf_100%)] lg:bg-[linear-gradient(90deg,#efe4cf_0%,#efe4cf_35%,#d9c092_65%,#b8945a_100%)]"
+      />
+      {/* Esquina inferior derecha más oscura y la parte de abajo un poco más oscura (~8 %) */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 hidden bg-[radial-gradient(60%_70%_at_100%_100%,rgba(160,124,68,0.85)_0%,rgba(160,124,68,0)_100%)] lg:block"
+      />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(40,28,10,0)_55%,rgba(40,28,10,0.08)_100%)]" />
       <div className="grid lg:min-h-[clamp(460px,38vw,600px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Escena 3D */}
         <div className="relative order-1 aspect-square overflow-hidden sm:aspect-[4/3] lg:order-2 lg:aspect-auto">
           <div
             aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(55%_60%_at_55%_45%,rgba(250,240,215,0.75)_0%,rgba(250,240,215,0)_100%)]"
+            className="absolute inset-0 bg-[radial-gradient(42%_55%_at_45%_45%,rgba(255,235,190,0.45)_0%,rgba(255,235,190,0.2)_55%,rgba(255,235,190,0)_100%)]"
           />
           {state === 'fallback' && (
             <Image src={slide?.mediaUrl || DEFAULT_HERO_IMAGE} alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
