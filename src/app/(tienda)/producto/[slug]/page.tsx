@@ -11,6 +11,8 @@ import { getProductBySlug, getPublishedProductSlugs, getRelatedProducts } from '
 
 export async function generateStaticParams() {
   const products = await getPublishedProductSlugs();
+  // Ver [categoria]/page.tsx: marcador 404 mientras no haya productos.
+  if (products.length === 0) return [{ slug: '_vacio' }];
   return products.map(p => ({ slug: p.slug }));
 }
 

@@ -5,6 +5,10 @@ import { getCategories, getCategoryBySlug } from '@/server/catalog';
 
 export async function generateStaticParams() {
   const categories = await getCategories();
+  // Cache Components exige al menos un resultado: con la base vacía (primer
+  // despliegue) se usa un marcador que responde 404; las demás rutas se
+  // generan bajo demanda.
+  if (categories.length === 0) return [{ categoria: '_vacio' }];
   return categories.map(c => ({ categoria: c.slug }));
 }
 
