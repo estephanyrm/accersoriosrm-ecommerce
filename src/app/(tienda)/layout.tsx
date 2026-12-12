@@ -3,7 +3,6 @@ import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartHydration } from '@/components/cart/CartHydration';
 import { Footer } from '@/components/shared/Footer';
 import { Navbar } from '@/components/shared/Navbar';
-import { integrations } from '@/server/env';
 
 /** Layout de la tienda pública: encabezado, pie de página y bolsa de compras */
 export default function StoreLayout({ children }: LayoutProps<'/'>) {
@@ -16,7 +15,7 @@ export default function StoreLayout({ children }: LayoutProps<'/'>) {
       </div>
       <CartDrawer />
       <CartHydration />
-      {integrations.assistant && <AssistantWidget />}
+      <AssistantWidget />
     </>
   );
 }
