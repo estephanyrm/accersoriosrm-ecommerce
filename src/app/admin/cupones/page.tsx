@@ -29,7 +29,7 @@ export default async function CouponsPage() {
   await requireStaff([Role.SUPER_ADMIN], '/admin/cupones');
   const now = new Date();
   const [coupons, sales] = await Promise.all([
-    db.coupon.findMany({ orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }] }),
+    db.coupon.findMany({ orderBy: { createdAt: 'desc' } }),
     db.order.groupBy({
       by: ['couponId'],
       where: { couponId: { not: null }, status: { notIn: [OrderStatus.CANCELLED, OrderStatus.PENDING_PAYMENT] } },

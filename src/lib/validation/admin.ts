@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { isYMD } from '@/lib/dates';
 
+// Mensajes de validación en español
+z.config(z.locales.es());
+
 const int = (label: string, max = 100_000_000) =>
   z.coerce.number<string | number>().int(`${label}: solo números enteros`).min(0, `${label} no puede ser negativo`).max(max, `${label} es demasiado alto`);
 const optionalText = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).optional().nullable().transform(v => v || null);

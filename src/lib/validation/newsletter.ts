@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Mensajes de validación en español
+z.config(z.locales.es());
+
 export const WELCOME_COUPON = 'BIENVENIDA10';
 
 export const newsletterSchema = z.object({
