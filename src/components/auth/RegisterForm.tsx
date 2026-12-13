@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -27,7 +27,6 @@ const schema = z
 type Values = z.input<typeof schema>;
 
 export const RegisterForm = () => {
-  const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const {
@@ -50,8 +49,9 @@ export const RegisterForm = () => {
       );
       return;
     }
-    router.replace(safeNext(params.get('next'), '/cuenta'));
-    router.refresh();
+    // Navegación completa: el router guarda copias de /cuenta y /admin de antes de tener sesión
+    // (que redirigen a /ingresar); con router.replace había que darle dos veces al botón.
+    window.location.assign(safeNext(params.get('next'), '/cuenta'));
   };
 
   const field = (name: keyof Values, label: string, type = 'text', autoComplete?: string) => (
