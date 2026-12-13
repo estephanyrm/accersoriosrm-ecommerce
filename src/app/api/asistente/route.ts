@@ -47,7 +47,7 @@ const toItem = (p: ProductCardData) => ({
 /** Datos para el chat de la tienda (sin IA): búsqueda, ideas para regalar y cotización de envío */
 export async function GET(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (!rateLimit(`assistant:${ip}`, 60, 10 * 60_000))
+  if (!(await rateLimit(`assistant:${ip}`, 60, 10 * 60_000)))
     return NextResponse.json({ error: 'Demasiadas consultas. Espera unos minutos.' }, { status: 429 });
 
   const parsed = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));

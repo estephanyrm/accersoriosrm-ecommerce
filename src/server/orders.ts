@@ -7,7 +7,7 @@ import {
   OrderStatus,
   PaymentStatus,
   type PaymentMethod,
-  type Prisma,
+  Prisma,
 } from '@/generated/prisma/client';
 import { toE164, type CheckoutData } from '@/lib/validation/checkout';
 import { CACHE_TAGS } from './catalog';
@@ -24,8 +24,30 @@ export class CheckoutError extends Error {}
  * Crea el pedido en una transacción: precios/stock desde la BD, descuento del inventario (reserva),
  * consumo del cupón y alta/actualización del cliente en el CRM.
  */
-/** userId: cuenta con sesión que hace la compra; su ficha de clienta queda unida a la cuenta */
+/** Choque entre transacciones simultáneas (Postgres 40001 / Prisma P2034): se puede reintentar sin riesgo */
+const isWriteConflict = (error: unknown) => {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') return true;
+  const text = String((error as { message?: string })?.message ?? '') + JSON.stringify((error as { meta?: unknown })?.meta ?? '');
+  return /40001|could not serialize|write conflict|TransactionWriteConflict/i.test(text);
+};
+
+/**
+ * userId: cuenta con sesión que hace la compra; su ficha de clienta queda unida a la cuenta.
+ * Si varias clientas compran la misma pieza en el mismo instante, la base rechaza alguna transacción por
+ * choque; se reintenta hasta 4 veces con una espera corta (el stock se vuelve a verificar en cada intento).
+ */
 export async function createOrder(data: CheckoutData, userId?: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await createOrderOnce(data, userId);
+    } catch (error) {
+      if (attempt >= 4 || !isWriteConflict(error)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 40 * attempt + Math.random() * 60));
+    }
+  }
+}
+
+async function createOrderOnce(data: CheckoutData, userId?: string) {
   return db.$transaction(
     async tx => {
       const quote = await buildQuote(

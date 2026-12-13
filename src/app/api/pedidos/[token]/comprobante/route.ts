@@ -6,7 +6,7 @@ import { MAX_RECEIPT_BYTES, RECEIPT_TYPES, uploadErrorMessage, uploadFile } from
 /** El cliente sube el comprobante de transferencia / Nequi / Daviplata (PRD §3.4) */
 export async function POST(request: Request, { params }: RouteContext<'/api/pedidos/[token]/comprobante'>) {
   const { token } = await params;
-  if (!rateLimit(`receipt:${token}`, 5, 60 * 60_000))
+  if (!(await rateLimit(`receipt:${token}`, 5, 60 * 60_000)))
     return Response.json({ error: 'Demasiados intentos. Escríbenos por WhatsApp.' }, { status: 429 });
 
   const order = await db.order.findUnique({ where: { accessToken: token }, select: { id: true, status: true } });
