@@ -76,7 +76,7 @@ export const TOPICS: Topic[] = [
     id: 'pagos',
     label: 'Medios de pago',
     keywords: ['pago', 'pagar', 'tarjeta', 'nequi', 'daviplata', 'pse', 'transferencia', 'efectivo', 'contraentrega', 'credito', 'debito', 'bancolombia', 'consign'],
-    answer: `Puedes pagar en línea con Wompi (tarjeta crédito o débito, PSE, Nequi, Bancolombia y más) o por transferencia bancaria, Nequi o Daviplata, subiendo el comprobante después de la compra. Si pagas por transferencia, guardamos tu pedido ${STORE.unpaidOrderHours} horas mientras llega el pago.`,
+    answer: `Puedes pagar por Nequi (317 666 8150) o Daviplata (300 244 3080). Al finalizar la compra te mostramos el número y subes el comprobante desde la página de tu pedido. Guardamos tu pedido ${STORE.unpaidOrderHours} horas mientras llega el pago.`,
   },
   {
     id: 'cuidados',

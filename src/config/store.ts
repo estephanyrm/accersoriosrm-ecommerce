@@ -40,19 +40,25 @@ export const SOCIAL_PROFILES = {
   tiktok: '',
 };
 
-/** Instrucciones de pago manual (transferencia / billeteras). POR CONFIGURAR con los datos reales. */
+/**
+ * Instrucciones de pago manual (transferencia / billeteras). Solo se ofrecen en el checkout los que
+ * tienen enabled: true. Para activar la transferencia, llena sus datos y pon enabled: true.
+ */
 export const MANUAL_PAYMENT_INSTRUCTIONS = {
   BANK_TRANSFER: {
     label: 'Transferencia bancaria',
+    enabled: false,
     lines: ['Banco: POR CONFIGURAR', 'Cuenta de ahorros: POR CONFIGURAR', 'Titular: POR CONFIGURAR', 'C.C./NIT: POR CONFIGURAR'],
   },
   NEQUI: {
     label: 'Nequi',
-    lines: ['Número Nequi: POR CONFIGURAR', 'Titular: POR CONFIGURAR'],
+    enabled: true,
+    lines: ['Número Nequi: 317 666 8150'],
   },
   DAVIPLATA: {
     label: 'Daviplata',
-    lines: ['Número Daviplata: POR CONFIGURAR', 'Titular: POR CONFIGURAR'],
+    enabled: true,
+    lines: ['Número Daviplata: 300 244 3080'],
   },
 } as const;
 

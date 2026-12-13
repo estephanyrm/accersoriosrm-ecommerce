@@ -11,6 +11,7 @@ import { integrations } from '../env';
 import { CheckoutError, createOrder, getOrderByToken, invalidateOrderProducts, newPaymentReference } from '../orders';
 import { buildCheckoutUrl } from '../payments/wompi';
 import { rateLimit } from '../rate-limit';
+import { MANUAL_PAYMENT_INSTRUCTIONS, type ManualPaymentMethod } from '@/config/store';
 import { getSession } from '../session';
 
 const quoteInput = z.object({
@@ -91,7 +92,9 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
     return { ok: false, error: 'Revisa los datos marcados', fieldErrors };
   }
   if (parsed.data.paymentMethod === 'WOMPI' && !integrations.wompi)
-    return { ok: false, error: 'El pago en línea no está disponible en este momento. Elige transferencia, Nequi o Daviplata.' };
+    return { ok: false, error: 'El pago en línea no está disponible en este momento. Elige Nequi o Daviplata.' };
+  const manual = MANUAL_PAYMENT_INSTRUCTIONS[parsed.data.paymentMethod as ManualPaymentMethod];
+  if (manual && !manual.enabled) return { ok: false, error: `${manual.label} no está disponible. Elige otro método de pago.` };
 
   try {
     const { order, payment } = await createOrder(parsed.data);

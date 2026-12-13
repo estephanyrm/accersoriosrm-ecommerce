@@ -19,6 +19,7 @@ import { DEPARTMENT_NAMES, DEPARTMENTS } from '@/lib/colombia';
 import { formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { checkoutSchema, type CheckoutMethod } from '@/lib/validation/checkout';
+import { MANUAL_PAYMENT_INSTRUCTIONS, type ManualPaymentMethod } from '@/config/store';
 import { getCheckoutPrefill, getCheckoutQuote, placeOrder, type CheckoutQuote } from '@/server/actions/checkout';
 import { cartSubtotal, useCart } from '@/stores/cart';
 
@@ -92,7 +93,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
       line1: '',
       line2: '',
       notes: '',
-      paymentMethod: onlinePayments ? 'WOMPI' : 'BANK_TRANSFER',
+      paymentMethod: onlinePayments ? 'WOMPI' : 'NEQUI',
       acceptsMarketing: false,
     },
   });
@@ -292,7 +293,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
             name="paymentMethod"
             render={({ field: f }) => (
               <div role="radiogroup" aria-label="Método de pago" className="grid gap-3 max-lg:gap-0 max-lg:divide-y max-lg:overflow-hidden max-lg:rounded-xl max-lg:border">
-                {METHODS.filter(m => !m.online || onlinePayments).map(m => {
+                {METHODS.filter(m => (m.online ? onlinePayments : MANUAL_PAYMENT_INSTRUCTIONS[m.value as ManualPaymentMethod].enabled)).map(m => {
                   const selected = f.value === m.value;
                   return (
                     <label

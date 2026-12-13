@@ -5,7 +5,7 @@ const promises = [
   { icon: Truck, title: 'Envíos a toda Colombia', text: 'Domicilios en Pereira y envíos nacionales.' },
   { icon: ShieldCheck, title: 'Garantía', text: 'Por defectos de fabricación.' },
   { icon: RotateCcw, title: 'Retracto en 5 días', text: 'Hábiles, sin usar y con su empaque.' },
-  { icon: Smartphone, title: 'Paga como prefieras', text: 'En línea, Nequi, Daviplata o transferencia.' },
+  { icon: Smartphone, title: 'Paga como prefieras', text: 'Nequi o Daviplata, desde tu celular.' },
 ];
 
 /** Compromisos de la tienda debajo de la compra (envíos, garantía, retracto y medios de pago) */
