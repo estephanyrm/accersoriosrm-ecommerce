@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -83,6 +84,7 @@ export const Hero3D = ({ slide, jewels }: Props) => {
   const hovered = hover ? jewels[hover.file] : undefined;
   const title = slide?.title ?? 'El regalo';
   const highlight = slide?.highlight ?? 'perfecto';
+  const cta = slide?.ctaLabel ?? 'Descubre la colección';
 
   return (
     <section
@@ -152,9 +154,21 @@ export const Hero3D = ({ slide, jewels }: Props) => {
             <Link
               data-primary-cta
               href={slide?.ctaHref ?? '/tienda'}
-              className={cn(buttonVariants({ size: 'xl' }), 'mt-8 min-h-[52px] w-full max-w-[360px] animate-fade-up [animation-delay:280ms] sm:w-auto sm:max-w-none lg:min-h-0')}
+              aria-label={cta}
+              className={cn(
+                buttonVariants({ size: 'xl' }),
+                'cta-impulse relative mt-8 min-h-[52px] w-full max-w-[360px] animate-fade-up overflow-hidden shadow-[0_10px_28px_-10px_rgba(148,105,47,0.85)] [animation-delay:280ms] sm:w-auto sm:max-w-none lg:min-h-0',
+              )}
             >
-              {slide?.ctaLabel ?? 'Descubre la colección'}
+              {/* Cada letra da un saltico en ola cada pocos segundos, con un brillo que cruza el botón */}
+              <span aria-hidden className="relative">
+                {[...cta].map((ch, i) => (
+                  <span key={i} className="cta-letter" style={{ '--i': i } as React.CSSProperties}>
+                    {ch === ' ' ? '\u00a0' : ch}
+                  </span>
+                ))}
+              </span>
+              <ArrowRight aria-hidden className="cta-arrow relative" />
             </Link>
           </div>
         </div>

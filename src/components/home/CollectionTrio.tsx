@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Reveal } from '@/components/motion/Reveal';
+import { ScrollRail } from './ScrollRail';
 
 const collections = [
   { title: 'Novedades', href: '/tienda?orden=novedades', image: '/img/colecciones/novedades.jpg' },
@@ -11,7 +12,7 @@ const collections = [
 /** Tres colecciones a pantalla completa con fotos verticales grandes */
 export const CollectionTrio = () => (
   <section aria-label="Colecciones">
-    <ul className="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-0 md:overflow-visible">
+    <ScrollRail label="Colecciones" className="flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-0 md:overflow-visible">
       {collections.map((c, i) => (
         <Reveal as="li" variant="mask" key={c.title} delay={i * 110} className="w-[78vw] shrink-0 snap-start md:w-auto">
           <Link href={c.href} className="group relative flex aspect-[4/5] overflow-hidden bg-rm-sand">
@@ -32,6 +33,6 @@ export const CollectionTrio = () => (
           </Link>
         </Reveal>
       ))}
-    </ul>
+    </ScrollRail>
   </section>
 );

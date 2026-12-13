@@ -15,8 +15,8 @@ export const Footer = async () => {
 
   return (
     <footer className="bg-rm-ink text-white/80">
-      <div className="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-4 text-white">
+      <div className="container grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:gap-12 md:py-16 lg:grid-cols-4">
+        <div className="col-span-2 flex flex-col gap-3 text-white md:col-span-1 md:gap-4">
           <Logo inverted />
           <p className="max-w-xs text-sm text-white/60">
             Accesorios para toda ocasión. Hechos para acompañarte. Domicilios en Pereira y envíos a toda
@@ -25,13 +25,13 @@ export const Footer = async () => {
         </div>
 
         <div>
-          <p className="tagline mb-4 text-xs text-rm-gold-light">Colecciones</p>
+          <p className="tagline mb-2 text-xs text-rm-gold-light md:mb-4">Colecciones</p>
           <ul className="text-sm lg:space-y-2">
             {navbarLinks
               .filter(link => link.href !== '/' && link.href !== '/nosotros')
               .map(link => (
                 <li key={link.id}>
-                  <Link href={link.href} className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
+                  <Link href={link.href} className="inline-flex min-h-10 items-center transition-colors hover:text-rm-gold-light md:min-h-11 lg:min-h-0">
                     {link.title}
                   </Link>
                 </li>
@@ -40,16 +40,16 @@ export const Footer = async () => {
         </div>
 
         <div>
-          <p className="tagline mb-4 text-xs text-rm-gold-light">Ayuda</p>
+          <p className="tagline mb-2 text-xs text-rm-gold-light md:mb-4">Ayuda</p>
           <ul className="text-sm lg:space-y-2">
             <li>
-              <Link href="/nosotros" className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
+              <Link href="/nosotros" className="inline-flex min-h-10 items-center transition-colors hover:text-rm-gold-light md:min-h-11 lg:min-h-0">
                 Sobre nosotros
               </Link>
             </li>
             {legalLinks.map(link => (
               <li key={link.href}>
-                <Link href={link.href} className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
+                <Link href={link.href} className="inline-flex min-h-10 items-center transition-colors hover:text-rm-gold-light md:min-h-11 lg:min-h-0">
                   {link.title}
                 </Link>
               </li>
@@ -57,9 +57,11 @@ export const Footer = async () => {
           </ul>
         </div>
 
-        <div>
-          <p className="tagline mb-4 text-xs text-rm-gold-light">Síguenos</p>
-          <p className="mb-4 text-sm text-white/60">No te pierdas las novedades de Accesorios RM.</p>
+        <div className="col-span-2 max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:border-t max-md:border-white/10 max-md:pt-6 md:col-span-1">
+          <div>
+            <p className="tagline mb-1 text-xs text-rm-gold-light md:mb-4">Síguenos</p>
+            <p className="text-sm text-white/60 md:mb-4">No te pierdas las novedades de Accesorios RM.</p>
+          </div>
           <div className="flex gap-2">
             {socialLinks.map(link => (
               <a
@@ -77,7 +79,7 @@ export const Footer = async () => {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container pt-6 pb-[calc(88px+env(safe-area-inset-bottom))] text-center text-xs text-white/50 lg:pb-6">
+        <p className="container py-5 pr-20 text-left text-xs text-white/50 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:py-6 md:pr-0 md:text-center">
           © {year} Accesorios RM · Pereira, Colombia
         </p>
       </div>

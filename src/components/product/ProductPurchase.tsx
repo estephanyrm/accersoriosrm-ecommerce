@@ -2,7 +2,9 @@
 
 import { ShoppingBag, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { Button } from '@/components/ui/button';
@@ -40,6 +42,8 @@ export const ProductPurchase = ({
   const addToCart = useCart(s => s.add);
   const openCart = useCart(s => s.open);
   const variant = product.variants.find(v => v.id === selectedId);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const pastActions = usePastElement(actionsRef);
   const available = (variant?.stock ?? 0) > 0;
 
   /** Prepara la pieza para la bolsa; se agrega al llamar el resultado (así el contador cambia cuando la pieza aterriza) */
@@ -88,14 +92,15 @@ export const ProductPurchase = ({
 
       {aboveActions}
 
-      <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+      {/* Celular: cantidad y "Añadir" en una fila; tablet (columna angosta): uno debajo del otro */}
+      <div ref={actionsRef} className="flex flex-row items-stretch gap-3 md:flex-col md:items-start lg:flex-row lg:items-stretch">
         {available && (
           <QuantityStepper value={quantity} max={variant?.stock ?? 1} onChange={setQuantity} />
         )}
         <Button
           data-primary-cta
           size="xl"
-          className="flex-1"
+          className="min-w-0 flex-1 max-[379px]:px-3 md:w-full md:flex-none lg:w-auto lg:flex-1"
           disabled={!available}
           onClick={e => {
             const commit = prepare();
@@ -107,7 +112,15 @@ export const ProductPurchase = ({
             });
           }}
         >
-          <ShoppingBag /> {available ? 'Añadir a la bolsa' : 'Agotado'}
+          <ShoppingBag />
+          {available ? (
+            <>
+              <span className="max-[379px]:hidden">Añadir a la bolsa</span>
+              <span className="min-[380px]:hidden">Añadir</span>
+            </>
+          ) : (
+            'Agotado'
+          )}
         </Button>
       </div>
       {available && (
@@ -115,6 +128,7 @@ export const ProductPurchase = ({
           data-primary-cta
           size="xl"
           variant="ink"
+          className="w-full"
           onClick={() => {
             const commit = prepare();
             if (!commit) return;
@@ -126,6 +140,24 @@ export const ProductPurchase = ({
         </Button>
       )}
 
+      {available && variant && (
+        <StickyBuyBar
+          show={pastActions}
+          name={product.name}
+          image={product.image}
+          price={variant.price * quantity}
+          onAdd={e => {
+            const commit = prepare();
+            if (!commit) return;
+            toast.success('Agregado a tu bolsa', { description: product.name });
+            void flyToCart(e.currentTarget, product.image).then(() => {
+              commit();
+              openCart();
+            });
+          }}
+        />
+      )}
+
       {complements.length > 0 && (
         <CompleteTheLook
           products={complements}
@@ -135,3 +167,68 @@ export const ProductPurchase = ({
     </div>
   );
 };
+
+/** true cuando el elemento ya quedó por encima de la pantalla (se hizo scroll más abajo) y el pie de página no se ve */
+function usePastElement(ref: React.RefObject<HTMLElement | null>) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let above = false;
+    let footerVisible = false;
+    const sync = () => setPast(above && !footerVisible);
+    const io = new IntersectionObserver(([e]) => {
+      above = !e.isIntersecting && e.boundingClientRect.top < 0;
+      sync();
+    });
+    io.observe(el);
+    const footer = document.querySelector('footer');
+    const fo = new IntersectionObserver(([e]) => {
+      footerVisible = e.isIntersecting;
+      sync();
+    });
+    if (footer) fo.observe(footer);
+    return () => {
+      io.disconnect();
+      fo.disconnect();
+    };
+  }, [ref]);
+  return past;
+}
+
+/** Celular y tablet: barra fija abajo con precio y "Añadir" cuando los botones de compra ya no se ven */
+const StickyBuyBar = ({
+  show,
+  name,
+  image,
+  price,
+  onAdd,
+}: {
+  show: boolean;
+  name: string;
+  image: string | null;
+  price: number;
+  onAdd: (e: React.MouseEvent<HTMLButtonElement>) => void;
+}) => (
+  <div
+    aria-hidden={!show}
+    inert={!show}
+    className={cn(
+      'fixed inset-x-0 bottom-0 z-30 border-t border-rm-ink/10 bg-rm-cream/[0.97] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-14px_rgb(20_25_35/0.35)] backdrop-blur-sm transition-transform duration-300 ease-elegant motion-reduce:transition-none lg:hidden',
+      show ? 'translate-y-0' : 'translate-y-full',
+    )}
+  >
+    <div className="mx-auto flex max-w-xl items-center gap-3">
+      <div className="relative size-11 shrink-0 overflow-hidden rounded-md bg-rm-sand">
+        {image && <Image src={image} alt="" fill sizes="44px" className="object-cover" />}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm">{name}</p>
+        <p className="text-sm font-semibold">{formatCOP(price)}</p>
+      </div>
+      <Button data-primary-cta size="lg" className="h-11 shrink-0 px-4" onClick={onAdd}>
+        <ShoppingBag /> Añadir
+      </Button>
+    </div>
+  </div>
+);
