@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const file = form?.get('file');
   const requested = form?.get('folder');
-  const folder = requested === 'banners' || requested === 'egresos' ? requested : 'productos';
+  const folder = requested === 'banners' || requested === 'egresos' || requested === 'looks' ? requested : 'productos';
   // Las facturas de egresos también pueden ser PDF
   const allowed = folder === 'egresos' ? [...IMAGE_TYPES, 'application/pdf'] : IMAGE_TYPES;
   if (!(file instanceof File)) return Response.json({ error: 'Adjunta un archivo' }, { status: 400 });

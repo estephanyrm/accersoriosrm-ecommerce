@@ -19,6 +19,7 @@ import { uploadAdminFile } from '@/lib/upload-client';
 import { cn } from '@/lib/utils';
 import { productSchema, type ProductData, type ProductInput } from '@/lib/validation/product';
 import { saveProduct } from '@/server/actions/admin-products';
+import { ProductPicker, type PickerProduct } from './ProductPicker';
 
 const selectClass =
   'mt-1 h-9 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -35,9 +36,12 @@ export const ProductForm = ({
   defaultValues,
   categories,
   defaultMargin,
+  pickerProducts,
 }: {
   defaultValues: ProductInput;
   categories: { id: string; name: string }[];
+  /** Catálogo para elegir las piezas de "Completa el look" */
+  pickerProducts: PickerProduct[];
   /** % de ganancia del negocio (Finanzas) */
   defaultMargin: number;
 }) => {
@@ -269,6 +273,27 @@ export const ProductForm = ({
               <Textarea id={name} rows={3} className="mt-1 bg-white!" {...register(name)} />
             </div>
           ))}
+        </Section>
+
+        <Section
+          title="Completa el look"
+          description="Piezas que se ofrecen junto a esta en su página, para agregarlas en un clic. Si no eliges ninguna, la tienda muestra solas las más vendidas de otras categorías."
+        >
+          <Controller
+            control={control}
+            name="complementIds"
+            render={({ field }) => (
+              <ProductPicker
+                id="complementIds"
+                options={pickerProducts}
+                value={field.value ?? []}
+                onChange={field.onChange}
+                max={4}
+                exclude={defaultValues.id}
+              />
+            )}
+          />
+          {err('complementIds')}
         </Section>
 
         <Section title="SEO" description="Cómo aparece en Google. Si lo dejas vacío se usan el nombre y la descripción.">

@@ -161,6 +161,10 @@ model Product {
   media      ProductMedia[]
   variants   ProductVariant[]
   orderItems OrderItem[]
+  /// Piezas que se ofrecen en "Completa el look" de la ficha (si está vacío se eligen solas)
+  complements  Product[]         @relation("ProductComplements")
+  complementOf Product[]         @relation("ProductComplements")
+  lookItems    ShopLookProduct[]
 
   @@index([categoryId, status])
   @@index([status, createdAt])
@@ -251,6 +255,30 @@ model HeroSlide {
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+}
+
+/// "Compra el look" de la página de inicio: foto de una modelo y las piezas que lleva
+model ShopLook {
+  id        String            @id @default(cuid())
+  imageUrl  String
+  /// Descripción de la foto (accesibilidad)
+  alt       String
+  sortOrder Int               @default(0)
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  products  ShopLookProduct[]
+}
+
+model ShopLookProduct {
+  lookId    String
+  look      ShopLook @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sortOrder Int      @default(0)
+
+  @@id([lookId, productId])
+  @@index([productId])
 }
 
 // ─────────────────────────────────────────────────────────────

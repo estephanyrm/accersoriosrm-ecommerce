@@ -64,6 +64,8 @@ export const productSchema = z
     seoDescription: optionalText(170),
     variants: z.array(variantSchema).min(1, 'Agrega al menos una variante').max(60),
     media: z.array(mediaSchema).max(20),
+    /** Piezas elegidas para "Completa el look" en la ficha (vacío: se eligen solas) */
+    complementIds: z.array(z.string().min(1)).max(4, 'Máximo 4 piezas').default([]),
   })
   .superRefine((p, ctx) => {
     if (p.compareAtPrice != null && p.compareAtPrice <= p.price)

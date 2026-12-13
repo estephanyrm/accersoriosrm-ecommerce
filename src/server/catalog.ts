@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import type { Prisma } from '@/generated/prisma/client';
 import { MetalFinish, ProductStatus } from '@/generated/prisma/client';
 import type { CatalogFilters, ProductCardData } from '@/lib/catalog';
+import { DEFAULT_LOOKS } from '@/lib/default-looks';
 import { db } from './db';
 
 /** Etiquetas de caché: el panel de administración las invalida al guardar cambios */
@@ -11,6 +12,7 @@ export const CACHE_TAGS = {
   categories: 'categories',
   product: (slug: string) => `product:${slug}`,
   hero: 'hero',
+  looks: 'looks',
 } as const;
 
 const cardSelect = {
@@ -310,29 +312,51 @@ export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
   return out;
 }
 
-/** "Compra el look": foto de la modelo y piezas del catálogo para completar ese estilo */
-const LOOKS = [
-  { image: '/img/looks/look-azul.webp', alt: 'Modelo con blusa azul, aretes de flor en mostacilla y pulsera dorada', products: ['aretes-gota-azul', 'aretes-estrella-mostacilla', 'pulsera-medalla-personalizada'] },
-  { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con blusa naranja, aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
-  { image: '/img/looks/look-perlas.webp', alt: 'Modelo de perfil con candongas doradas de perlas y pulsera de cuarzo con letras', products: ['pulsera-letras-personalizada', 'candongas-circonias-set', 'topos-huggie-circonias'] },
-];
 
 export type ShopLook = { image: string; alt: string; products: QuickAddProduct[] };
 
+/** Looks activos del panel, en su orden; si todavía no se ha creado ninguno, los de fábrica */
 export async function getShopLooks(): Promise<ShopLook[]> {
   'use cache';
   cacheLife('hours');
-  cacheTag(CACHE_TAGS.catalog);
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.looks);
 
-  const products = await getQuickAddProducts(LOOKS.flatMap(l => l.products));
-  return LOOKS.map(l => ({ image: l.image, alt: l.alt, products: l.products.flatMap(slug => products[slug] ?? []) }));
+  const saved = await db.shopLook.findMany({
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    select: {
+      imageUrl: true,
+      alt: true,
+      isActive: true,
+      products: { orderBy: { sortOrder: 'asc' }, select: { product: { select: { slug: true } } } },
+    },
+  });
+  const looks = saved.length
+    ? saved.filter(l => l.isActive).map(l => ({ image: l.imageUrl, alt: l.alt, products: l.products.map(p => p.product.slug) }))
+    : DEFAULT_LOOKS;
+
+  const products = await getQuickAddProducts(looks.flatMap(l => l.products));
+  return looks.map(l => ({ image: l.image, alt: l.alt, products: l.products.flatMap(slug => products[slug] ?? []) }));
 }
 
-/** Ficha de producto: piezas de otras categorías para "Completa el look" (con stock, más vendidas primero) */
+/**
+ * Ficha de producto: piezas para "Completa el look". Primero las que se eligieron en el panel para
+ * este producto (con stock); si no hay, se eligen solas: de otras categorías, más vendidas primero.
+ */
 export async function getCompleteTheLook(categoryId: string, excludeId: string, take = 2): Promise<QuickAddProduct[]> {
   'use cache';
   cacheLife('hours');
   cacheTag(CACHE_TAGS.catalog);
+
+  const chosen = await db.product.findUnique({
+    where: { id: excludeId },
+    select: { complements: { where: { ...publishedWhere, variants: { some: { isActive: true, stock: { gt: 0 } } } }, select: { slug: true } } },
+  });
+  if (chosen?.complements.length) {
+    const slugs = chosen.complements.slice(0, 4).map(c => c.slug);
+    const products = await getQuickAddProducts(slugs);
+    const picked = slugs.flatMap(s => products[s] ?? []);
+    if (picked.length) return picked;
+  }
 
   const rows = await db.product.findMany({
     where: {
