@@ -19,7 +19,7 @@ import { DEPARTMENT_NAMES, DEPARTMENTS } from '@/lib/colombia';
 import { formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { checkoutSchema, type CheckoutMethod } from '@/lib/validation/checkout';
-import { getCheckoutQuote, placeOrder, type CheckoutQuote } from '@/server/actions/checkout';
+import { getCheckoutPrefill, getCheckoutQuote, placeOrder, type CheckoutQuote } from '@/server/actions/checkout';
 import { cartSubtotal, useCart } from '@/stores/cart';
 
 const formSchema = checkoutSchema.omit({ items: true, couponCode: true });
@@ -76,6 +76,8 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
     handleSubmit,
     setError,
     setFocus,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<FormInput>({
     resolver: zodResolver(formSchema),
@@ -94,6 +96,22 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
       acceptsMarketing: false,
     },
   });
+
+  // Clienta con sesión: llena los campos vacíos con lo que ya tenemos guardado (correo, celular, dirección...)
+  useEffect(() => {
+    let cancelled = false;
+    getCheckoutPrefill()
+      .then(prefill => {
+        if (cancelled || !prefill) return;
+        for (const [key, value] of Object.entries(prefill) as [keyof typeof prefill, string | undefined][]) {
+          if (value && !getValues(key)) setValue(key, value, { shouldValidate: false });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [getValues, setValue]);
 
   const [department, city, email] = useWatch({ control, name: ['department', 'city', 'email'] });
   const lines = useMemo(() => items.map(i => ({ variantId: i.variantId, quantity: i.quantity })), [items]);

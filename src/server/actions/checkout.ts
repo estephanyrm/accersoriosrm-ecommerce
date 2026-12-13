@@ -11,6 +11,7 @@ import { integrations } from '../env';
 import { CheckoutError, createOrder, getOrderByToken, invalidateOrderProducts, newPaymentReference } from '../orders';
 import { buildCheckoutUrl } from '../payments/wompi';
 import { rateLimit } from '../rate-limit';
+import { getSession } from '../session';
 
 const quoteInput = z.object({
   items: z.array(cartLineSchema).max(50),
@@ -19,6 +20,45 @@ const quoteInput = z.object({
   couponCode: z.string().trim().max(40).optional(),
   email: z.string().max(160).optional(),
 });
+
+export type CheckoutPrefill = Partial<Record<'email' | 'fullName' | 'phone' | 'documentId' | 'department' | 'city' | 'line1' | 'line2' | 'notes', string>>;
+
+/**
+ * Datos para autocompletar el checkout de una clienta con sesión: su correo y nombre, y del último
+ * pedido el celular, la cédula y la dirección principal. Los datos de pedidos solo se entregan si el
+ * correo está confirmado o la ficha ya es de esta cuenta (así nadie ve la dirección de otra persona
+ * registrándose con su correo).
+ */
+export async function getCheckoutPrefill(): Promise<CheckoutPrefill | null> {
+  const session = await getSession();
+  if (!session) return null;
+  const { user } = session;
+  const prefill: CheckoutPrefill = { email: user.email, fullName: user.name };
+
+  const customer = await db.customer.findFirst({
+    where: user.emailVerified ? { OR: [{ userId: user.id }, { email: user.email.toLowerCase() }] } : { userId: user.id },
+    select: {
+      fullName: true,
+      phone: true,
+      documentId: true,
+      addresses: { orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }], take: 1 },
+    },
+  });
+  if (!customer) return prefill;
+
+  const address = customer.addresses[0];
+  return {
+    ...prefill,
+    fullName: address?.fullName || customer.fullName || user.name,
+    phone: (address?.phone || customer.phone || '').replace(/^\+57/, ''),
+    documentId: customer.documentId ?? '',
+    department: address?.department ?? '',
+    city: address?.city ?? '',
+    line1: address?.line1 ?? '',
+    line2: address?.line2 ?? '',
+    notes: address?.notes ?? '',
+  };
+}
 
 /** Cotización en vivo para el resumen del checkout */
 export async function getCheckoutQuote(input: z.input<typeof quoteInput>) {
