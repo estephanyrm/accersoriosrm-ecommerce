@@ -7,7 +7,13 @@ export type VariantOption = {
   name: string;
   price: number;
   stock: number;
+  /** Foto que se muestra en la galería al elegir esta opción */
+  imageUrl?: string | null;
 };
+
+/** Evento con el que la ficha le pide a la galería mostrar la foto de la variante elegida */
+export const VARIANT_IMAGE_EVENT = 'rm:variant-image';
+export type VariantImageDetail = { slug: string; url: string };
 
 export const VariantPicker = ({
   variants,

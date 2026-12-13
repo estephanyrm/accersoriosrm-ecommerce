@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { ProductForm } from '@/components/admin/ProductForm';
+import { getPickerProducts } from '@/server/admin-picker';
 import { db } from '@/server/db';
 import { getBusinessSettings } from '@/server/finance';
 import { requireStaff } from '@/server/session';
@@ -13,13 +14,14 @@ export const metadata: Metadata = { title: 'Editar producto' };
 export default async function EditProductPage({ params }: PageProps<'/admin/productos/[id]'>) {
   const { id } = await params;
   await requireStaff(undefined, `/admin/productos/${id}`);
-  const [product, categories, settings] = await Promise.all([
+  const [product, categories, settings, pickerProducts] = await Promise.all([
     db.product.findUnique({
       where: { id },
-      include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } } },
+      include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } }, complements: { select: { id: true } } },
     }),
     db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
     getBusinessSettings(),
+    getPickerProducts(),
   ]);
   if (!product) notFound();
 
@@ -42,6 +44,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
         <ProductForm
           key={product.updatedAt.toISOString()}
           categories={categories}
+          pickerProducts={pickerProducts}
           defaultMargin={settings.defaultMarginPercent}
           defaultValues={{
             id: product.id,
@@ -72,11 +75,13 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
               thickness: text(v.thickness),
               color: text(v.color),
               price: v.price != null ? String(v.price) : '',
+              imageUrl: v.imageUrl ?? '',
               stock: String(v.stock),
               lowStockThreshold: String(v.lowStockThreshold),
               isActive: v.isActive,
             })),
             media: product.media.map(m => ({ id: m.id, type: m.type, url: m.url, publicId: m.publicId, alt: text(m.alt) })),
+            complementIds: product.complements.map(c => c.id),
           }}
         />
       </div>

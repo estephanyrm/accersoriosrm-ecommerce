@@ -114,6 +114,17 @@ export const heroSlideSchema = z.object({
 });
 export type HeroSlideInput = z.input<typeof heroSlideSchema>;
 
+// ── Looks ("Compra el look") ───────────────────────────────────────────
+
+export const shopLookSchema = z.object({
+  id: z.string().optional(),
+  imageUrl: imageUrl.refine(v => Boolean(v), 'Sube la foto del look'),
+  alt: z.string().trim().min(5, 'Describe la foto en pocas palabras').max(160, 'Máximo 160 caracteres'),
+  productIds: z.array(z.string().min(1)).min(1, 'Elige al menos una pieza').max(6, 'Máximo 6 piezas'),
+  isActive: z.boolean().default(true),
+});
+export type ShopLookInput = z.input<typeof shopLookSchema>;
+
 // ── Clientas ───────────────────────────────────────────────────────────
 
 export const customerNotesSchema = z.object({

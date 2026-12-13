@@ -25,8 +25,9 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
     for (const issue of parsed.error.issues) fieldErrors[issue.path.join('.')] ??= issue.message;
     return { ok: false, error: 'Revisa los campos marcados', fieldErrors };
   }
-  const { id, variants, media, features, ...data } = parsed.data;
+  const { id, variants, media, features, complementIds, ...data } = parsed.data;
   const productData = { ...data, features: features.split('\n').map(f => f.trim()).filter(Boolean) };
+  const complements = [...new Set(complementIds)].filter(c => c !== id).map(c => ({ id: c }));
 
   try {
     const result = await db.$transaction(async tx => {
@@ -34,8 +35,8 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
       if (id && !previous) throw new Error('Producto no encontrado');
 
       const product = id
-        ? await tx.product.update({ where: { id }, data: productData })
-        : await tx.product.create({ data: productData });
+        ? await tx.product.update({ where: { id }, data: { ...productData, complements: { set: complements } } })
+        : await tx.product.create({ data: { ...productData, complements: { connect: complements } } });
 
       // Variantes: actualiza las existentes, crea las nuevas; las quitadas se desactivan si tienen ventas
       const existing = await tx.productVariant.findMany({

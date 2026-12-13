@@ -221,7 +221,7 @@ export const AssistantWidget = () => {
         aria-controls="asistente-rm"
         aria-label={open ? 'Cerrar el chat' : 'Abrir el chat de ayuda'}
         className={cn(
-          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-[52px] place-items-center rounded-full bg-rm-navy text-rm-cream shadow-[0_12px_32px_-8px_rgb(20_25_35/0.55)] ring-1 ring-rm-gold/40 transition-[transform,opacity] duration-300 ease-elegant hover:scale-105 active:scale-95 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:size-14',
+          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-[52px] place-items-center rounded-full bg-rm-gold text-rm-ink shadow-[0_12px_32px_-8px_rgba(148,105,47,0.75)] ring-1 ring-white/60 transition-[transform,opacity] duration-300 ease-elegant hover:scale-105 active:scale-95 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:size-14',
           open && 'max-sm:hidden',
           covering && !open && 'pointer-events-none translate-y-3 opacity-0',
         )}
@@ -236,14 +236,14 @@ export const AssistantWidget = () => {
           aria-label="Chat de ayuda de Accesorios RM"
           className="fixed inset-0 z-40 flex origin-bottom-right animate-in flex-col overflow-hidden bg-rm-cream duration-300 ease-elegant fade-in zoom-in-95 slide-in-from-bottom-4 motion-reduce:animate-none sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[390px] sm:rounded-2xl sm:shadow-[0_24px_60px_-16px_rgb(20_25_35/0.45)] sm:ring-1 sm:ring-rm-ink/10"
         >
-          <header className="flex items-center gap-3 bg-rm-navy px-4 py-3 text-rm-cream">
-            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-rm-gold font-heading text-sm text-rm-ink">RM</div>
+          <header className="flex items-center gap-3 bg-rm-gold px-4 py-3 text-rm-ink">
+            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-rm-cream font-heading text-sm text-rm-gold">RM</div>
             <div className="min-w-0 flex-1">
               <p className="font-heading text-lg leading-tight">Ayuda RM</p>
-              <p className="truncate text-xs text-rm-cream/70">Respuestas al instante</p>
+              <p className="truncate text-xs text-rm-ink/70">Respuestas al instante</p>
             </div>
             {messages.length > 0 && (
-              <button type="button" onClick={reset} className="rounded-full p-2 text-rm-cream/80 hover:bg-white/10 hover:text-rm-cream" aria-label="Empezar de nuevo" title="Empezar de nuevo">
+              <button type="button" onClick={reset} className="rounded-full p-2 text-rm-ink/75 hover:bg-white/25 hover:text-rm-ink" aria-label="Empezar de nuevo" title="Empezar de nuevo">
                 <RotateCcw className="size-4" />
               </button>
             )}
@@ -251,13 +251,13 @@ export const AssistantWidget = () => {
               href={whatsappHref()}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full p-2 text-rm-cream/80 hover:bg-white/10 hover:text-rm-cream"
+              className="rounded-full p-2 text-rm-ink/75 hover:bg-white/25 hover:text-rm-ink"
               aria-label="Hablar con una persona por WhatsApp"
               title="Hablar con una persona"
             >
               <FaWhatsapp className="size-4" />
             </a>
-            <button type="button" onClick={close} className="rounded-full p-2 text-rm-cream/80 hover:bg-white/10 hover:text-rm-cream" aria-label="Cerrar el chat">
+            <button type="button" onClick={close} className="rounded-full p-2 text-rm-ink/75 hover:bg-white/25 hover:text-rm-ink" aria-label="Cerrar el chat">
               <X className="size-5" />
             </button>
           </header>
@@ -305,7 +305,7 @@ export const AssistantWidget = () => {
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-rm-navy text-rm-cream transition-opacity disabled:opacity-35"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-rm-gold text-rm-ink transition-opacity disabled:opacity-35"
                 aria-label="Enviar"
               >
                 <ArrowUp className="size-4" />
@@ -323,7 +323,7 @@ const Bubble = ({ role, children }: { role: Message['role']; children: ReactNode
     <p
       className={cn(
         'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line',
-        role === 'user' ? 'rounded-br-md bg-rm-navy text-rm-cream' : 'rounded-bl-md bg-white text-rm-ink shadow-sm ring-1 ring-rm-ink/5',
+        role === 'user' ? 'rounded-br-md bg-rm-gold text-rm-ink' : 'rounded-bl-md bg-white text-rm-ink shadow-sm ring-1 ring-rm-ink/5',
       )}
     >
       {children}
@@ -381,7 +381,7 @@ const ShippingForm = ({ onSubmit, disabled }: { onSubmit: (department: string, c
       <button
         type="submit"
         disabled={disabled || city.trim().length < 2}
-        className="rounded-full bg-rm-navy px-4 py-2 text-sm font-medium text-rm-cream transition-opacity disabled:opacity-40"
+        className="rounded-full bg-rm-gold px-4 py-2 text-sm font-medium text-rm-ink transition-opacity disabled:opacity-40"
       >
         Calcular envío
       </button>

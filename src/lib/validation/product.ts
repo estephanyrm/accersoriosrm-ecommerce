@@ -21,6 +21,8 @@ export const variantSchema = z.object({
   thickness: optionalText(30),
   color: optionalText(30),
   price: optionalMoney,
+  /** Foto que se muestra al elegir esta variante */
+  imageUrl: z.string().trim().max(500).optional().nullable().transform(v => v || null),
   /** Solo se usa al crear la variante; después el stock se mueve desde Inventario */
   stock: z.coerce.number<string | number>().int().min(0).max(100_000).default(0),
   lowStockThreshold: z.coerce.number<string | number>().int().min(0).max(1000).default(3),
@@ -64,6 +66,8 @@ export const productSchema = z
     seoDescription: optionalText(170),
     variants: z.array(variantSchema).min(1, 'Agrega al menos una variante').max(60),
     media: z.array(mediaSchema).max(20),
+    /** Piezas elegidas para "Completa el look" en la ficha (vacío: se eligen solas) */
+    complementIds: z.array(z.string().min(1)).max(4, 'Máximo 4 piezas').default([]),
   })
   .superRefine((p, ctx) => {
     if (p.compareAtPrice != null && p.compareAtPrice <= p.price)
