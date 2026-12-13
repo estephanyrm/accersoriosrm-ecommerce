@@ -579,6 +579,16 @@ model BusinessSettings {
 
 /// Archivos subidos (fotos, facturas, comprobantes) cuando no hay Cloudinary configurado.
 /// Se sirven desde /api/media/<id>.<ext>
+/// Límites de intentos (ingreso, registro, compras, chat, buscador). Compartido entre todos los servidores.
+/// Las claves de Better Auth son rutas; las de la tienda empiezan por "app:".
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  /// Inicio de la ventana actual (ms desde 1970)
+  lastRequest BigInt
+}
+
 model StoredFile {
   id          String   @id @default(cuid())
   /// productos, banners, egresos o comprobantes

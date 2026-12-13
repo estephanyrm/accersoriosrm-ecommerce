@@ -45,7 +45,8 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
-    storage: 'memory',
+    // En la base (tabla RateLimit): vale para todos los servidores de Vercel a la vez
+    storage: 'database',
     window: 60,
     max: 60,
     customRules: {

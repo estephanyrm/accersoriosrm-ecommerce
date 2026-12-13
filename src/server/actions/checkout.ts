@@ -83,7 +83,7 @@ export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; 
 
 export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult> {
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (!rateLimit(`checkout:${ip}`, 8, 10 * 60_000)) return { ok: false, error: 'Demasiados intentos. Espera unos minutos.' };
+  if (!(await rateLimit(`checkout:${ip}`, 8, 10 * 60_000))) return { ok: false, error: 'Demasiados intentos. Espera unos minutos.' };
 
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) {
