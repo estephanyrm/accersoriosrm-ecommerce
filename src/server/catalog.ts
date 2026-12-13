@@ -314,7 +314,7 @@ export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
 const LOOKS = [
   { image: '/img/looks/look-azul.webp', alt: 'Modelo con blusa azul, aretes de flor en mostacilla y pulsera dorada', products: ['aretes-gota-azul', 'aretes-estrella-mostacilla', 'pulsera-medalla-personalizada'] },
   { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con blusa naranja, aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
-  { image: '/img/looks/look-candongas.webp', alt: 'Modelo con candongas, topos y earcuff dorados', products: ['candongas-circonias-set', 'topos-huggie-circonias', 'earcuff-dorado-estrellas'] },
+  { image: '/img/looks/look-manos.webp', alt: 'Modelo con jean blanco, pulsera negra de balines y anillo en mostacilla', products: ['pulsera-negra-balines-dije', 'anillo-mostacilla-negro-dorado'] },
 ];
 
 export type ShopLook = { image: string; alt: string; products: QuickAddProduct[] };
