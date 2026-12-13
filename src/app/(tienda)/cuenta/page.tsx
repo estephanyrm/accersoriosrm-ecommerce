@@ -29,7 +29,7 @@ async function Account() {
   const { user } = await requireUser('/cuenta');
   // Los pedidos se muestran solo con el correo verificado (evita ver compras ajenas registrando un correo que no es tuyo)
   const orders = !user.emailVerified ? [] : await db.order.findMany({
-    where: { customer: { userId: user.id } },
+    where: { customer: { OR: [{ userId: user.id }, { email: user.email.toLowerCase() }] } },
     orderBy: { createdAt: 'desc' },
     take: 50,
     include: { _count: { select: { items: true } } },

@@ -70,6 +70,8 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
   const [couponCode, setCouponCode] = useState<string>();
   const [quoted, setQuoted] = useState<{ params: unknown; quote: CheckoutQuote } | null>(null);
   const [submitting, startSubmit] = useTransition();
+  /** Con sesión, el correo es el de la cuenta (el pedido queda en "Mis pedidos") */
+  const [emailLocked, setEmailLocked] = useState(false);
 
   const {
     register,
@@ -104,6 +106,8 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
     getCheckoutPrefill()
       .then(prefill => {
         if (cancelled || !prefill) return;
+        setEmailLocked(true);
+        if (prefill.email) setValue('email', prefill.email, { shouldValidate: false });
         for (const [key, value] of Object.entries(prefill) as [keyof typeof prefill, string | undefined][]) {
           if (value && !getValues(key)) setValue(key, value, { shouldValidate: false });
         }
@@ -201,7 +205,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
           <legend className={LEGEND}>Contacto</legend>
           <div className="relative">
             <Label htmlFor="email" className={FLOAT_LABEL}>Correo electrónico</Label>
-            <Input type="email" autoComplete="email" inputMode="email" className={FIELD} {...field('email')} {...register('email')} />
+            <Input type="email" autoComplete="email" inputMode="email" className={cn(FIELD, emailLocked && 'text-muted-foreground')} readOnly={emailLocked} title={emailLocked ? 'Es el correo de tu cuenta' : undefined} {...field('email')} {...register('email')} />
             <FieldError id="email-error" message={errors.email?.message} />
           </div>
           <div className="grid gap-4 max-lg:gap-3 sm:grid-cols-2">
