@@ -4,7 +4,7 @@ import { ImagePlus, Loader2, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { confirmDialog, toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { uploadAdminFile } from '@/lib/upload-client';
@@ -141,7 +141,7 @@ export const DeleteButton = ({
       aria-label={label}
       onClick={() =>
         start(async () => {
-          if (!window.confirm(confirm)) return;
+          if (!(await confirmDialog(confirm))) return;
           const result = await action();
           if (!result.ok) {
             toast.error(result.error ?? 'No se pudo eliminar');

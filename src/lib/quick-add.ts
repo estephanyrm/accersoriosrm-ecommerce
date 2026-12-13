@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { flyToCart } from '@/lib/fly-to-cart';
 import type { QuickAddProduct } from '@/server/catalog';
 import { useCart } from '@/stores/cart';

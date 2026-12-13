@@ -3,7 +3,7 @@
 import { ShoppingBag, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { Button } from '@/components/ui/button';
 import { discountPercent, formatCOP } from '@/lib/format';

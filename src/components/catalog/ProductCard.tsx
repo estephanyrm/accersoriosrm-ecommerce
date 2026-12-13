@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import type { ProductCardData } from '@/lib/catalog';
+import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { discountPercent, formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +58,18 @@ export const ProductCard = ({
           {product.inStock && product.isNewArrival && <Badge className="bg-white/90 text-rm-navy">Nuevo</Badge>}
         </div>
       </Link>
+      <WishlistButton
+        className="absolute top-2.5 left-2.5"
+        item={{
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          compareAtPrice: product.compareAtPrice,
+          image: primary?.url ?? null,
+          categoryName: product.categoryName,
+        }}
+      />
 
       <div className="mt-4 flex flex-col items-center gap-1 px-1 text-center">
         <p className="text-[0.7rem] tracking-[0.15em] text-muted-foreground uppercase">{product.categoryName}</p>

@@ -3,7 +3,7 @@
 import { FileText, Loader2, Paperclip, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { confirmDialog, toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -198,7 +198,7 @@ export const DeleteExpenseButton = ({ id, description }: { id: string; descripti
       aria-label={`Eliminar egreso ${description}`}
       onClick={() =>
         start(async () => {
-          if (!window.confirm(`¿Eliminar el egreso "${description}"? No se puede deshacer.`)) return;
+          if (!(await confirmDialog(`¿Eliminar el egreso "${description}"? No se puede deshacer.`))) return;
           const result = await deleteExpense(id);
           if (!result.ok) return void toast.error(result.error);
           toast.success('Egreso eliminado');

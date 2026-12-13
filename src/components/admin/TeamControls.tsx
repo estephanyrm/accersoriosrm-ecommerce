@@ -3,7 +3,7 @@
 import { Loader2, UserMinus, UserPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { confirmDialog, toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -120,9 +120,9 @@ export const TeamMemberActions = ({ userId, name, role }: { userId: string; name
         className={cn(selectClass, 'mt-0 h-8 w-auto')}
         value={role}
         disabled={pending}
-        onChange={e => {
+        onChange={async e => {
           const next = e.target.value as StaffRole;
-          if (!window.confirm(`¿Cambiar a ${name} a ${ROLE_INFO[next].title}? Tendrá que volver a iniciar sesión.`)) return;
+          if (!(await confirmDialog(`¿Cambiar a ${name} a ${ROLE_INFO[next].title}? Tendrá que volver a iniciar sesión.`))) return;
           run(() => changeTeamRole(userId, next), `${name} ahora es ${ROLE_INFO[next].title.toLowerCase()}`);
         }}
       >
@@ -139,8 +139,8 @@ export const TeamMemberActions = ({ userId, name, role }: { userId: string; name
         className="text-destructive"
         disabled={pending}
         aria-label={`Quitar acceso a ${name}`}
-        onClick={() => {
-          if (!window.confirm(`¿Quitarle el acceso al panel a ${name}? Conservará su cuenta de clienta.`)) return;
+        onClick={async () => {
+          if (!(await confirmDialog(`¿Quitarle el acceso al panel a ${name}? Conservará su cuenta de clienta.`))) return;
           run(() => removeTeamMember(userId), `${name} ya no tiene acceso al panel`);
         }}
       >

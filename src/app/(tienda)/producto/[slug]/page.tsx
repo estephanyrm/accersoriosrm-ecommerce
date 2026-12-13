@@ -6,6 +6,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductInfoTabs } from '@/components/product/ProductInfoTabs';
 import { ProductPurchase } from '@/components/product/ProductPurchase';
+import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { absoluteUrl, jsonLd, SITE_NAME } from '@/lib/site';
 import { getProductBySlug, getPublishedProductSlugs, getRelatedProducts } from '@/server/catalog';
 
@@ -122,6 +123,20 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
                 compareAtPrice: product.compareAtPrice,
                 image: images[0]?.url ?? null,
                 variants: product.variants.map(v => ({ id: v.id, name: v.name, price: v.price, stock: v.stock })),
+              }}
+            />
+
+            <WishlistButton
+              variant="inline"
+              className="-mt-3 self-start"
+              item={{
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: product.variants.length ? Math.min(...product.variants.map(v => v.price)) : product.price,
+                compareAtPrice: product.compareAtPrice,
+                image: images[0]?.url ?? null,
+                categoryName: product.category.name,
               }}
             />
 

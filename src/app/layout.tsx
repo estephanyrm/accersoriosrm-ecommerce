@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Alex_Brush, Instrument_Serif, Inter, Playfair_Display } from 'next/font/google';
-import { Toaster } from '@/components/ui/sonner';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -37,7 +36,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="es" className={`${inter.variable} ${playfair.variable} ${instrument.variable} ${alexBrush.variable}`}>
       <body>
         {children}
-        <Toaster />
       </body>
     </html>
   );
