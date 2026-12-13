@@ -19,7 +19,8 @@ import { DEPARTMENT_NAMES, DEPARTMENTS } from '@/lib/colombia';
 import { formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { checkoutSchema, type CheckoutMethod } from '@/lib/validation/checkout';
-import { getCheckoutQuote, placeOrder, type CheckoutQuote } from '@/server/actions/checkout';
+import { MANUAL_PAYMENT_INSTRUCTIONS, type ManualPaymentMethod } from '@/config/store';
+import { getCheckoutPrefill, getCheckoutQuote, placeOrder, type CheckoutQuote } from '@/server/actions/checkout';
 import { cartSubtotal, useCart } from '@/stores/cart';
 
 const formSchema = checkoutSchema.omit({ items: true, couponCode: true });
@@ -76,6 +77,8 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
     handleSubmit,
     setError,
     setFocus,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<FormInput>({
     resolver: zodResolver(formSchema),
@@ -90,10 +93,26 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
       line1: '',
       line2: '',
       notes: '',
-      paymentMethod: onlinePayments ? 'WOMPI' : 'BANK_TRANSFER',
+      paymentMethod: onlinePayments ? 'WOMPI' : 'NEQUI',
       acceptsMarketing: false,
     },
   });
+
+  // Clienta con sesión: llena los campos vacíos con lo que ya tenemos guardado (correo, celular, dirección...)
+  useEffect(() => {
+    let cancelled = false;
+    getCheckoutPrefill()
+      .then(prefill => {
+        if (cancelled || !prefill) return;
+        for (const [key, value] of Object.entries(prefill) as [keyof typeof prefill, string | undefined][]) {
+          if (value && !getValues(key)) setValue(key, value, { shouldValidate: false });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [getValues, setValue]);
 
   const [department, city, email] = useWatch({ control, name: ['department', 'city', 'email'] });
   const lines = useMemo(() => items.map(i => ({ variantId: i.variantId, quantity: i.quantity })), [items]);
@@ -274,7 +293,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
             name="paymentMethod"
             render={({ field: f }) => (
               <div role="radiogroup" aria-label="Método de pago" className="grid gap-3 max-lg:gap-0 max-lg:divide-y max-lg:overflow-hidden max-lg:rounded-xl max-lg:border">
-                {METHODS.filter(m => !m.online || onlinePayments).map(m => {
+                {METHODS.filter(m => (m.online ? onlinePayments : MANUAL_PAYMENT_INSTRUCTIONS[m.value as ManualPaymentMethod].enabled)).map(m => {
                   const selected = f.value === m.value;
                   return (
                     <label

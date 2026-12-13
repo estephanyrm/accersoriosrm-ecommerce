@@ -1,14 +1,12 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { signOut } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
 export const SignOutButton = ({ className, variant = 'outline' }: { className?: string; variant?: 'outline' | 'ghost' }) => {
-  const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <Button
@@ -19,8 +17,9 @@ export const SignOutButton = ({ className, variant = 'outline' }: { className?: 
       onClick={() =>
         start(async () => {
           await signOut();
-          router.replace('/');
-          router.refresh();
+          // Navegación completa para no conservar páginas privadas guardadas en el router
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a propósito: recarga completa tras cambiar la sesión
+          window.location.assign('/');
         })
       }
     >

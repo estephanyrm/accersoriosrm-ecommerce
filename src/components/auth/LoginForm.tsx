@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -19,7 +19,6 @@ const schema = z.object({
 });
 
 export const LoginForm = () => {
-  const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const {
@@ -37,8 +36,9 @@ export const LoginForm = () => {
     }
     const role = (data?.user as { role?: string } | undefined)?.role;
     const fallback = role === 'SUPER_ADMIN' || role === 'OPERATOR' ? '/admin' : '/cuenta';
-    router.replace(safeNext(params.get('next'), fallback));
-    router.refresh();
+    // Navegación completa: el router guarda copias de /cuenta y /admin de antes de tener sesión
+    // (que redirigen a /ingresar); con router.replace había que darle dos veces al botón.
+    window.location.assign(safeNext(params.get('next'), fallback));
   };
 
   return (

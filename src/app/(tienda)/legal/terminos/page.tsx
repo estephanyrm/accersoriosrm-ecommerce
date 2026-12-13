@@ -34,7 +34,7 @@ export default function TermsPage() {
 
       <h2>4. Pedidos y pagos</h2>
       <ul>
-        <li>Puedes pagar en línea a través de la pasarela Wompi, o por transferencia bancaria, Nequi o Daviplata.</li>
+        <li>Puedes pagar por Nequi o Daviplata y, cuando esté disponible, en línea a través de la pasarela Wompi.</li>
         <li>
           En los pagos por transferencia o billetera debes subir el comprobante desde la página de tu pedido. Lo verificamos
           antes de despachar.
