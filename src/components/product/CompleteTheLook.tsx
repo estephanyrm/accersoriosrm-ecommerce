@@ -94,6 +94,7 @@ export const CompleteTheLook = ({ products, main }: { products: QuickAddProduct[
       </ul>
       <button
         type="button"
+        data-primary-cta
         onClick={addTogether}
         disabled={!selected.length && !main}
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-rm-ink px-4 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors hover:bg-rm-ink hover:text-rm-cream disabled:pointer-events-none disabled:opacity-40"

@@ -104,7 +104,7 @@ export const Hero3D = ({ slide, jewels }: Props) => {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(40,28,10,0)_55%,rgba(40,28,10,0.08)_100%)]" />
       <div className="grid lg:min-h-[clamp(460px,38vw,600px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Escena 3D */}
-        <div className="relative order-1 aspect-square overflow-hidden sm:aspect-[4/3] lg:order-2 lg:aspect-auto">
+        <div className="relative order-1 mx-auto aspect-[1/1.05] w-full max-w-[520px] overflow-hidden sm:aspect-[4/3] sm:max-w-[760px] max-lg:[@media(max-height:500px)]:max-h-[calc(100svh-4rem)] lg:order-2 lg:aspect-auto lg:max-w-none">
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(42%_55%_at_45%_45%,rgba(255,235,190,0.45)_0%,rgba(255,235,190,0.2)_55%,rgba(255,235,190,0)_100%)]"
@@ -136,11 +136,11 @@ export const Hero3D = ({ slide, jewels }: Props) => {
 
         {/* Texto */}
         <div className="relative order-2 flex items-center lg:order-1">
-          <div className="w-full px-6 py-10 md:px-10 lg:py-16 lg:pr-4 lg:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]">
+          <div className="w-full px-6 pt-4 pb-24 sm:pt-6 md:px-10 lg:py-16 lg:pr-4 lg:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]">
             <p className="animate-fade-up text-[0.7rem] font-medium tracking-[0.42em] text-rm-ink/70 uppercase [animation-delay:40ms] md:text-xs">
               Edición Navidad
             </p>
-            <h2 className="mt-4 animate-fade-up font-display text-[3.6rem] leading-[0.88] font-normal tracking-[-0.02em] text-rm-ink [animation-delay:80ms] sm:text-7xl lg:text-[5.6rem] xl:text-[6.4rem]">
+            <h2 className="mt-4 animate-fade-up font-display text-[clamp(40px,11vw,56px)] leading-[0.88] font-normal tracking-[-0.02em] text-rm-ink [animation-delay:80ms] sm:text-7xl lg:text-[5.6rem] xl:text-[6.4rem]">
               {title}
               {highlight && <span className="block pl-[0.9em] text-[#94692f] italic">{highlight}</span>}
             </h2>
@@ -150,8 +150,9 @@ export const Hero3D = ({ slide, jewels }: Props) => {
               </p>
             )}
             <Link
+              data-primary-cta
               href={slide?.ctaHref ?? '/tienda'}
-              className={cn(buttonVariants({ size: 'xl' }), 'mt-8 animate-fade-up [animation-delay:280ms]')}
+              className={cn(buttonVariants({ size: 'xl' }), 'mt-8 min-h-[52px] w-full max-w-[360px] animate-fade-up [animation-delay:280ms] sm:w-auto sm:max-w-none lg:min-h-0')}
             >
               {slide?.ctaLabel ?? 'Descubre la colección'}
             </Link>

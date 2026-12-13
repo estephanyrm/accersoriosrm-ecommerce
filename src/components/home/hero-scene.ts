@@ -32,12 +32,17 @@ const ASSETS = '/img/hero';
 const MODEL_IMAGE = `${ASSETS}/modelo.webp`;
 const COIN_FACE = `${ASSETS}/moneda-rm.jpg`;
 
-/** Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto) */
+/**
+ * Joyas flotantes: imagen, ancho en la escena y posición (lienzo ancho / angosto).
+ * En el lienzo angosto (celular, tablet vertical) la composición es la misma, pero más alta
+ * que ancha: las joyas suben y bajan para no tapar la cara y la pulsera negra queda
+ * bien separada del collar.
+ */
 const JEWELS = [
-  { file: 'candongas-gruesas', width: 1.25, wide: [-2.05, 1.65, 0.3], narrow: [-1.5, 2.15, 0.3] },
-  { file: 'collar-tulipan', width: 1.17, wide: [2.05, 2.2, 0.1], narrow: [1.45, 2.4, 0.1] },
-  { file: 'pulsera-negra', width: 1.6, wide: [2.55, 0.8, 0.4], narrow: [1.95, 1.3, 0.6] },
-  { file: 'pulsera-roja', width: 1.55, wide: [-1.95, -1.05, 1.1], narrow: [-1.45, -0.95, 1.2] },
+  { file: 'candongas-gruesas', width: 1.25, wide: [-2.05, 1.65, 0.3], narrow: [-1.75, 2.45, 0.3] },
+  { file: 'collar-tulipan', width: 1.17, wide: [2.05, 2.2, 0.1], narrow: [1.75, 2.75, 0.1] },
+  { file: 'pulsera-negra', width: 1.6, wide: [2.55, 0.8, 0.4], narrow: [2.05, 0.75, 0.6] },
+  { file: 'pulsera-roja', width: 1.55, wide: [-1.95, -1.05, 1.1], narrow: [-1.6, -1.15, 1.2] },
 ] as const;
 
 const ease = {
@@ -192,6 +197,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   const look = new THREE.Vector3(0, 0.3, 0);
+  /** Centro del encuadre: en lienzos angostos se corre a la derecha y arriba para centrar la composición */
+  const frame = { x: 0, y: 0.3 };
   const CAMERA_DISTANCE = 8.6;
 
   // ── Luces ─────────────────────────────────────────────────────────────
@@ -445,7 +452,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     jewels.forEach((j, i) => {
       const appear = revealT < 0 ? 0 : clamp01((revealT - 1.0 - i * 0.14) / 0.8);
       j.lift += ((j === hovered ? 1 : 0) - j.lift) * Math.min(1, dt * 10);
-      const size = (narrow ? 0.78 : 1) * (1 + j.lift * 0.1);
+      const size = (narrow ? 0.92 : 1) * (1 + j.lift * 0.1);
       j.group.scale.setScalar(Math.max(0.0001, ease.outBack(appear) * size));
       const [x, y, z] = narrow ? j.narrow : j.wide;
       j.group.position.set(x, y + j.lift * 0.08, z + j.lift * 0.15);
@@ -458,7 +465,8 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   };
 
   const render = () => {
-    camera.position.set(Math.sin(view.ry) * CAMERA_DISTANCE, 0.55 + view.rx * 3, Math.cos(view.ry) * CAMERA_DISTANCE);
+    look.set(frame.x, frame.y, 0);
+    camera.position.set(frame.x + Math.sin(view.ry) * CAMERA_DISTANCE, frame.y + 0.25 + view.rx * 3, Math.cos(view.ry) * CAMERA_DISTANCE);
     camera.lookAt(look);
     renderer.render(scene, camera);
   };
@@ -474,9 +482,13 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
     narrow = camera.aspect < 1.15;
     // En lienzos angostos (tablet, laptop pequeño, celular) se abre el encuadre para que
     // entre toda la escena; en pantallas anchas (aspecto ≥ 1,55) queda igual
-    camera.zoom = narrow ? Math.min(1, camera.aspect / 1.25) : Math.min(1, camera.aspect / 1.55);
+    // En angostos el zoom sale del ancho: así la escena escala pareja con el lienzo y nada se sale
+    camera.zoom = narrow ? Math.min(1, camera.aspect / 1.2) : Math.min(1, camera.aspect / 1.55);
     camera.updateProjectionMatrix();
-    const cx = narrow ? 0.95 : 1.55;
+    frame.x = narrow ? 0.2 : 0;
+    frame.y = narrow ? 0.55 : 0.3;
+    // El pedestal va más a la derecha para que ni él ni la moneda tapen el cuello o el hombro
+    const cx = narrow ? 1.6 : 1.55;
     pedestal.position.set(cx, -0.92, 0.95);
     coinRest.set(cx, -0.545, 0.95);
     if (reducedMotion && loaded) {

@@ -28,12 +28,13 @@ export const Navbar = () => {
     <header
       className={cn(
         'sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-elegant',
+        // En celular y tablet el fondo es casi sólido para que el contenido no se mezcle con los íconos
         scrolled
-          ? 'bg-rm-cream/75 shadow-[0_8px_30px_-12px_rgb(20_25_35/0.18)] backdrop-blur-md'
+          ? 'bg-rm-cream/[0.97] shadow-[0_8px_30px_-12px_rgb(20_25_35/0.18)] backdrop-blur-sm lg:bg-rm-cream/75 lg:backdrop-blur-md'
           : 'bg-rm-cream',
       )}
     >
-      <div className="container flex h-18 items-center justify-between gap-4 md:h-20">
+      <div className="container flex h-16 items-center justify-between gap-4 lg:h-20">
         <div className="flex items-center gap-1">
           <MobileMenu />
           <Logo />

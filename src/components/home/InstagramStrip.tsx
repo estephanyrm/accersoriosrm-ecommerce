@@ -4,7 +4,6 @@ import { INSTAGRAM_URL } from '@/constants/links';
 import { InstagramCarousel } from './InstagramCarousel';
 
 const posts = [
-  'unboxing-pulsera-caja',
   'pulsera-estrella-cristal',
   'post-collage-aretes',
   'pulsera-multicolor-medalla',

@@ -175,7 +175,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
       <div className="space-y-10">
         <fieldset className="space-y-4">
           <legend className="mb-4 font-heading text-2xl">Contacto</legend>
@@ -191,7 +191,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
               <FieldError id="phone-error" message={errors.phone?.message} />
             </div>
             <div>
-              <Label htmlFor="documentId">
+              <Label htmlFor="documentId" className="flex-wrap gap-x-1.5 gap-y-0.5">
                 Cédula <span className="font-normal text-muted-foreground">(opcional, para la factura)</span>
               </Label>
               <Input inputMode="numeric" className="mt-1.5 h-11 bg-white!" {...field('documentId')} {...register('documentId')} />
@@ -242,13 +242,13 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
             <FieldError id="line1-error" message={errors.line1?.message} />
           </div>
           <div>
-            <Label htmlFor="line2">
+            <Label htmlFor="line2" className="flex-wrap gap-x-1.5 gap-y-0.5">
               Apartamento, barrio, conjunto <span className="font-normal text-muted-foreground">(opcional)</span>
             </Label>
             <Input autoComplete="address-line2" className="mt-1.5 h-11 bg-white!" {...field('line2')} {...register('line2')} />
           </div>
           <div>
-            <Label htmlFor="notes">
+            <Label htmlFor="notes" className="flex-wrap gap-x-1.5 gap-y-0.5">
               Indicaciones para la entrega <span className="font-normal text-muted-foreground">(opcional)</span>
             </Label>
             <Textarea rows={2} className="mt-1.5 bg-white!" {...field('notes')} {...register('notes')} />
@@ -442,7 +442,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
             />
           </div>
 
-          <Button type="submit" size="xl" className="mt-6 w-full" disabled={submitting || quoting || !quote?.lines.length}>
+          <Button data-primary-cta type="submit" size="xl" className="mt-6 w-full" disabled={submitting || quoting || !quote?.lines.length}>
             {submitting ? <Loader2 className="animate-spin" /> : <Lock />}
             {submitting ? 'Procesando…' : `Confirmar pedido · ${formatCOP(quote?.total ?? subtotal)}`}
           </Button>
@@ -456,7 +456,7 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
 };
 
 const CheckoutSkeleton = () => (
-  <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+  <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
     <div className="space-y-4">
       {Array.from({ length: 6 }, (_, i) => (
         <Skeleton key={i} className="h-11 w-full" />

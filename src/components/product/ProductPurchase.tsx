@@ -88,11 +88,12 @@ export const ProductPurchase = ({
 
       {aboveActions}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
         {available && (
           <QuantityStepper value={quantity} max={variant?.stock ?? 1} onChange={setQuantity} />
         )}
         <Button
+          data-primary-cta
           size="xl"
           className="flex-1"
           disabled={!available}
@@ -111,6 +112,7 @@ export const ProductPurchase = ({
       </div>
       {available && (
         <Button
+          data-primary-cta
           size="xl"
           variant="ink"
           onClick={() => {

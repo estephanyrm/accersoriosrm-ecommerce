@@ -26,12 +26,12 @@ export const Footer = async () => {
 
         <div>
           <p className="tagline mb-4 text-xs text-rm-gold-light">Colecciones</p>
-          <ul className="space-y-2 text-sm">
+          <ul className="text-sm lg:space-y-2">
             {navbarLinks
               .filter(link => link.href !== '/' && link.href !== '/nosotros')
               .map(link => (
                 <li key={link.id}>
-                  <Link href={link.href} className="transition-colors hover:text-rm-gold-light">
+                  <Link href={link.href} className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
                     {link.title}
                   </Link>
                 </li>
@@ -41,15 +41,15 @@ export const Footer = async () => {
 
         <div>
           <p className="tagline mb-4 text-xs text-rm-gold-light">Ayuda</p>
-          <ul className="space-y-2 text-sm">
+          <ul className="text-sm lg:space-y-2">
             <li>
-              <Link href="/nosotros" className="transition-colors hover:text-rm-gold-light">
+              <Link href="/nosotros" className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
                 Sobre nosotros
               </Link>
             </li>
             {legalLinks.map(link => (
               <li key={link.href}>
-                <Link href={link.href} className="transition-colors hover:text-rm-gold-light">
+                <Link href={link.href} className="inline-flex min-h-11 items-center transition-colors hover:text-rm-gold-light lg:min-h-0">
                   {link.title}
                 </Link>
               </li>
@@ -77,7 +77,7 @@ export const Footer = async () => {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="container py-6 text-center text-xs text-white/50">
+        <p className="container pt-6 pb-[calc(88px+env(safe-area-inset-bottom))] text-center text-xs text-white/50 lg:pb-6">
           © {year} Accesorios RM · Pereira, Colombia
         </p>
       </div>

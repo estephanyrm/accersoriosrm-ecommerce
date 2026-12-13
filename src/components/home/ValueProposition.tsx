@@ -25,12 +25,12 @@ export const ValueProposition = () => (
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_120%_at_12%_50%,#1b2130_0%,rgba(27,33,48,0)_70%)]" />
       <div aria-hidden className="absolute inset-0 -z-10 opacity-[0.14] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
 
-      <RevealGroup className="mx-auto grid max-w-[1200px] grid-cols-[190px_minmax(250px,0.85fr)_minmax(0,1.6fr)] items-center gap-11 px-[6vw] py-16 max-[980px]:grid-cols-[150px_1fr] max-[600px]:grid-cols-1 max-[600px]:gap-9">
+      <RevealGroup className="mx-auto grid max-w-[1200px] grid-cols-[190px_minmax(250px,0.85fr)_minmax(0,1.6fr)] items-center gap-11 px-[6vw] py-16 max-[980px]:grid-cols-[170px_1fr] max-[600px]:grid-cols-1 max-[600px]:gap-5 max-[600px]:px-5 max-[600px]:pb-12">
         {/* 1. Arco con video: arranca en el borde superior de la franja; el marco dorado asoma sobre la banda crema */}
-        <div data-reveal className={`${reveal} relative -mt-[62px] h-[262px] w-[190px] self-start max-[980px]:h-[208px] max-[980px]:w-[150px] max-[600px]:-mt-[62px]`}>
+        <div data-reveal className={`${reveal} relative -mt-[62px] h-[262px] w-[190px] self-start max-[980px]:h-[234px] max-[980px]:w-[170px] max-[600px]:-mt-14 max-[600px]:mb-4 max-[600px]:aspect-[190/262] max-[600px]:h-auto max-[600px]:w-[min(64vw,240px)] max-[600px]:justify-self-center`}>
           <span
             aria-hidden
-            className="absolute inset-0 translate-x-[10px] -translate-y-[10px] rounded-[999px_999px_4px_4px] border border-[#c8995c]/75"
+            className="absolute inset-0 translate-x-[10px] -translate-y-[10px] max-[600px]:translate-x-2 max-[600px]:-translate-y-2 rounded-[999px_999px_4px_4px] border border-[#c8995c]/75"
           />
           <div className="relative h-full overflow-hidden rounded-[999px_999px_4px_4px] bg-[#1b2130] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.65)]">
             <ArchVideo
@@ -57,7 +57,7 @@ export const ValueProposition = () => (
         </div>
 
         {/* 3. Puntos numerados */}
-        <ol className="grid grid-cols-2 gap-x-11 gap-y-[30px] max-[980px]:col-span-2 max-[600px]:col-span-1 max-[600px]:grid-cols-1">
+        <ol className="grid grid-cols-2 gap-x-11 gap-y-[30px] max-[980px]:col-span-2 max-[600px]:col-span-1 max-[600px]:grid-cols-1 max-[600px]:gap-y-5">
           {values.map((v, i) => (
             <li
               key={v.title}
@@ -68,7 +68,7 @@ export const ValueProposition = () => (
               <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-[rgba(239,230,214,0.16)]" />
               <span
                 aria-hidden
-                className="absolute top-0 left-0 h-px w-[38px] bg-[#c8995c] transition-[width] duration-800 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:w-full motion-reduce:transition-none"
+                className="absolute top-0 left-0 h-px w-[38px] bg-[#c8995c] transition-[width] duration-800 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:w-full motion-reduce:transition-none [@media(hover:none)]:w-full"
               />
               <h3 className="flex items-baseline gap-3 font-heading text-[21px] leading-snug font-normal text-[#fbf5ea]">
                 <span className="text-[18px] text-[#c8995c] italic">{String(i + 1).padStart(2, '0')}</span>

@@ -170,7 +170,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply scroll-smooth font-sans antialiased;
+    @apply scroll-pt-16 scroll-smooth font-sans antialiased lg:scroll-pt-20;
   }
   body {
     @apply bg-background text-foreground;
