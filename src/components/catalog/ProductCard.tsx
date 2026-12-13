@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import type { ProductCardData } from '@/lib/catalog';
+import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { discountPercent, formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -57,10 +58,22 @@ export const ProductCard = ({
           {product.inStock && product.isNewArrival && <Badge className="bg-white/90 text-rm-navy">Nuevo</Badge>}
         </div>
       </Link>
+      <WishlistButton
+        className="absolute top-2.5 left-2.5"
+        item={{
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          compareAtPrice: product.compareAtPrice,
+          image: primary?.url ?? null,
+          categoryName: product.categoryName,
+        }}
+      />
 
       <div className="mt-4 flex flex-col items-center gap-1 px-1 text-center">
         <p className="text-[0.7rem] tracking-[0.15em] text-muted-foreground uppercase">{product.categoryName}</p>
-        <h3 className="text-[0.95rem] leading-snug">
+        <h3 className="text-[0.95rem] leading-snug max-lg:line-clamp-2">
           <Link
             href={`/producto/${product.slug}`}
             className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:50%_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 ease-elegant group-hover:bg-[length:100%_1px] after:absolute after:inset-0 hover:text-rm-gold"
@@ -68,13 +81,13 @@ export const ProductCard = ({
             {product.name}
           </Link>
         </h3>
-        <p className="flex items-baseline justify-center gap-2 text-sm">
-          <span className="text-muted-foreground">
+        <p className="flex flex-wrap items-baseline justify-center gap-x-2 text-sm">
+          <span className="whitespace-nowrap text-muted-foreground">
             {product.hasPriceRange && <span className="font-normal text-muted-foreground">Desde </span>}
             {formatCOP(product.price)}
           </span>
           {discount > 0 && product.compareAtPrice && (
-            <span className="text-muted-foreground line-through">{formatCOP(product.compareAtPrice)}</span>
+            <span className="whitespace-nowrap text-muted-foreground line-through">{formatCOP(product.compareAtPrice)}</span>
           )}
         </p>
       </div>

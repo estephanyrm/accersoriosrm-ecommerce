@@ -242,3 +242,112 @@ export async function getHeroSlides() {
 }
 
 export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];
+
+/** Joyas del banner principal: archivo de la imagen → producto de la tienda */
+export const HERO_JEWEL_PRODUCTS: Record<string, string> = {
+  'candongas-gruesas': 'candongas-gruesas-doradas',
+  'collar-tulipan': 'set-tulipan',
+  'pulsera-roja': 'pulsera-roja-balines-dorados',
+  // La pulsera negra con balines oro rosa aún no está en el catálogo: sin etiqueta ni enlace
+};
+
+/** Lo necesario para agregar una pieza a la bolsa sin abrir su ficha (variante por defecto) */
+export type QuickAddProduct = {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string | null;
+  price: number;
+  variantId: string;
+  stock: number;
+  href: string;
+};
+
+/** Piezas publicadas listas para "agregar a la bolsa", en el orden pedido; omite las que no existen */
+async function getQuickAddProducts(slugs: string[]): Promise<Record<string, QuickAddProduct>> {
+  const rows = await db.product.findMany({
+    where: { ...publishedWhere, slug: { in: slugs } },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      price: true,
+      media: { where: { type: 'IMAGE' }, orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+      variants: { where: { isActive: true }, orderBy: { sortOrder: 'asc' }, select: { id: true, price: true, stock: true } },
+    },
+  });
+  const out: Record<string, QuickAddProduct> = {};
+  for (const p of rows) {
+    const variant = p.variants.find(v => v.stock > 0) ?? p.variants[0];
+    if (!variant) continue;
+    out[p.slug] = {
+      productId: p.id,
+      slug: p.slug,
+      name: p.name,
+      image: p.media[0]?.url ?? null,
+      price: variant.price ?? p.price,
+      variantId: variant.id,
+      stock: variant.stock,
+      href: `/producto/${p.slug}`,
+    };
+  }
+  return out;
+}
+
+export type HeroJewelInfo = QuickAddProduct;
+
+/** Joyas del banner que están publicadas, por archivo de imagen */
+export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const products = await getQuickAddProducts(Object.values(HERO_JEWEL_PRODUCTS));
+  const out: Record<string, HeroJewelInfo> = {};
+  for (const [file, slug] of Object.entries(HERO_JEWEL_PRODUCTS)) {
+    if (products[slug]) out[file] = products[slug];
+  }
+  return out;
+}
+
+/** "Compra el look": foto de la modelo y piezas del catálogo para completar ese estilo */
+const LOOKS = [
+  { image: '/img/looks/look-azul.webp', alt: 'Modelo con blusa azul, aretes de flor en mostacilla y pulsera dorada', products: ['aretes-gota-azul', 'aretes-estrella-mostacilla', 'pulsera-medalla-personalizada'] },
+  { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con blusa naranja, aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
+  { image: '/img/looks/look-perlas.webp', alt: 'Modelo de perfil con candongas doradas de perlas y pulsera de cuarzo con letras', products: ['pulsera-letras-personalizada', 'candongas-circonias-set', 'topos-huggie-circonias'] },
+];
+
+export type ShopLook = { image: string; alt: string; products: QuickAddProduct[] };
+
+export async function getShopLooks(): Promise<ShopLook[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const products = await getQuickAddProducts(LOOKS.flatMap(l => l.products));
+  return LOOKS.map(l => ({ image: l.image, alt: l.alt, products: l.products.flatMap(slug => products[slug] ?? []) }));
+}
+
+/** Ficha de producto: piezas de otras categorías para "Completa el look" (con stock, más vendidas primero) */
+export async function getCompleteTheLook(categoryId: string, excludeId: string, take = 2): Promise<QuickAddProduct[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const rows = await db.product.findMany({
+    where: {
+      ...publishedWhere,
+      categoryId: { not: categoryId },
+      id: { not: excludeId },
+      variants: { some: { isActive: true, stock: { gt: 0 } } },
+    },
+    orderBy: [{ isBestSeller: 'desc' }, { createdAt: 'desc' }],
+    take: take * 3,
+    select: { slug: true, categoryId: true },
+  });
+  // Una pieza por categoría, para que el look combine tipos distintos (p. ej. aretes + pulsera)
+  const seen = new Set<string>();
+  const slugs = rows.filter(r => !seen.has(r.categoryId) && seen.add(r.categoryId)).slice(0, take).map(r => r.slug);
+  const products = await getQuickAddProducts(slugs);
+  return slugs.flatMap(s => products[s] ?? []);
+}

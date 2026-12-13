@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <main className="container flex-1 py-10 md:py-14">
-      <h1 className="mb-8 text-3xl md:text-4xl">Finalizar compra</h1>
+    <main className="container flex-1 py-6 md:py-14">
+      <h1 className="mb-6 text-2xl md:mb-8 md:text-4xl">Finalizar compra</h1>
       <CheckoutForm onlinePayments={integrations.wompi} />
     </main>
   );

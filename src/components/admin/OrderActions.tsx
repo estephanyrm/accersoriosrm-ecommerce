@@ -3,7 +3,7 @@
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { confirmDialog, toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -47,7 +47,7 @@ export const OrderActions = ({
   const submit = () =>
     start(async () => {
       if (!target) return;
-      if (target === 'CANCELLED' && !window.confirm('¿Cancelar el pedido? El inventario reservado volverá a la bodega.')) return;
+      if (target === 'CANCELLED' && !(await confirmDialog('¿Cancelar el pedido? El inventario reservado volverá a la bodega.'))) return;
       const result = await updateOrderStatus({
         orderId,
         status: target,

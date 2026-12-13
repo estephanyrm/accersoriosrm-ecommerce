@@ -93,6 +93,7 @@ export const AssistantWidget = () => {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const covering = useCoversPrimaryAction(triggerRef);
 
   // Conversación guardada solo durante la sesión del navegador
   useEffect(() => {
@@ -220,8 +221,9 @@ export const AssistantWidget = () => {
         aria-controls="asistente-rm"
         aria-label={open ? 'Cerrar el chat' : 'Abrir el chat de ayuda'}
         className={cn(
-          'fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-rm-navy text-rm-cream shadow-[0_12px_32px_-8px_rgb(20_25_35/0.55)] ring-1 ring-rm-gold/40 transition-transform duration-300 ease-elegant hover:scale-105 active:scale-95 motion-reduce:transition-none sm:right-6 sm:bottom-6',
+          'fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-[52px] place-items-center rounded-full bg-rm-navy text-rm-cream shadow-[0_12px_32px_-8px_rgb(20_25_35/0.55)] ring-1 ring-rm-gold/40 transition-[transform,opacity] duration-300 ease-elegant hover:scale-105 active:scale-95 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:size-14',
           open && 'max-sm:hidden',
+          covering && !open && 'pointer-events-none translate-y-3 opacity-0',
         )}
       >
         {open ? <X className="size-6" /> : <MessageCircle className="size-6" strokeWidth={1.6} />}
@@ -421,3 +423,47 @@ const Typing = () => (
     </span>
   </div>
 );
+
+/**
+ * En celular y tablet el botón del chat se aparta (se desvanece) mientras está encima de un botón
+ * principal de la página ("Compra ahora", "Añadir a la bolsa", pagar…), marcado con data-primary-cta.
+ * En escritorio no hace nada.
+ */
+function useCoversPrimaryAction(trigger: React.RefObject<HTMLElement | null>) {
+  const [covering, setCovering] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const el = trigger.current;
+      if (!el || !mq.matches) return setCovering(false);
+      const t = el.getBoundingClientRect();
+      const pad = 8;
+      const hit = [...document.querySelectorAll<HTMLElement>('[data-primary-cta]')].some(cta => {
+        const r = cta.getBoundingClientRect();
+        if (!r.width || !r.height) return false;
+        return r.left < t.right + pad && r.right > t.left - pad && r.top < t.bottom + pad && r.bottom > t.top - pad;
+      });
+      setCovering(hit);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    mq.addEventListener('change', schedule);
+    // El contenido cambia al navegar entre páginas sin recargar
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      mq.removeEventListener('change', schedule);
+      mo.disconnect();
+    };
+  }, [trigger]);
+  return covering;
+}

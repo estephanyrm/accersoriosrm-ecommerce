@@ -3,11 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { Reveal } from '@/components/motion/Reveal';
+import { ProductDescription } from '@/components/product/ProductDescription';
 import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductInfoTabs } from '@/components/product/ProductInfoTabs';
+import { ProductPromises } from '@/components/product/ProductPromises';
 import { ProductPurchase } from '@/components/product/ProductPurchase';
+import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { absoluteUrl, jsonLd, SITE_NAME } from '@/lib/site';
-import { getProductBySlug, getPublishedProductSlugs, getRelatedProducts } from '@/server/catalog';
+import { getCompleteTheLook, getProductBySlug, getPublishedProductSlugs, getRelatedProducts } from '@/server/catalog';
 
 export async function generateStaticParams() {
   const products = await getPublishedProductSlugs();
@@ -38,7 +41,10 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.categoryId, product.id);
+  const [related, complements] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.id),
+    getCompleteTheLook(product.categoryId, product.id),
+  ]);
   const images = product.media.filter(m => m.type === 'IMAGE');
   const prices = product.variants.map(v => v.price);
   const inStock = product.variants.some(v => v.stock > 0);
@@ -80,39 +86,38 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbData)} />
 
       <div className="container py-8 md:py-12">
-        <nav aria-label="Migas de pan" className="mb-6 text-xs text-muted-foreground">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              <Link href="/" className="hover:text-rm-gold">
-                Inicio
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li>
-              <Link href={`/${product.category.slug}`} className="hover:text-rm-gold">
-                {product.category.name}
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="text-foreground">
-              {product.name}
-            </li>
-          </ol>
-        </nav>
-
-        <div className="grid gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-16">
           <ProductGallery
             name={product.name}
             slug={product.slug}
             media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
           />
 
-          <div className="flex flex-col gap-8 md:sticky md:top-28 md:self-start">
+          <div className="flex flex-col gap-7 md:sticky md:top-28 md:self-start">
             <div>
-              <p className="tagline mb-2 text-xs text-rm-gold">{product.category.name}</p>
-              <h1 className="text-3xl md:text-4xl">{product.name}</h1>
-              <p className="mt-4 leading-relaxed text-muted-foreground">{product.description}</p>
+              <nav aria-label="Migas de pan" className="mb-5 text-xs text-muted-foreground">
+                <ol className="flex flex-wrap items-center gap-1.5">
+                  <li>
+                    <Link href="/" className="hover:text-rm-gold">
+                      Inicio
+                    </Link>
+                  </li>
+                  <li aria-hidden>›</li>
+                  <li>
+                    <Link href={`/${product.category.slug}`} className="hover:text-rm-gold">
+                      {product.category.name}
+                    </Link>
+                  </li>
+                  <li aria-hidden>›</li>
+                  <li aria-current="page" className="text-foreground">
+                    {product.name}
+                  </li>
+                </ol>
+              </nav>
+              <h1 className="text-3xl leading-tight md:text-[2.5rem]">{product.name}</h1>
             </div>
+
+            <ProductDescription text={product.description} />
 
             <ProductPurchase
               product={{
@@ -123,6 +128,22 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
                 image: images[0]?.url ?? null,
                 variants: product.variants.map(v => ({ id: v.id, name: v.name, price: v.price, stock: v.stock })),
               }}
+              complements={complements}
+              aboveActions={
+                <WishlistButton
+                  variant="inline"
+                  className="self-start"
+                  item={{
+                    id: product.id,
+                    slug: product.slug,
+                    name: product.name,
+                    price: product.variants.length ? Math.min(...product.variants.map(v => v.price)) : product.price,
+                    compareAtPrice: product.compareAtPrice,
+                    image: images[0]?.url ?? null,
+                    categoryName: product.category.name,
+                  }}
+                />
+              }
             />
 
             <ProductInfoTabs
@@ -132,13 +153,15 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
               careInstructions={product.careInstructions}
               deliveryInfo={product.deliveryInfo}
             />
+
+            <ProductPromises />
           </div>
         </div>
 
         {related.length > 0 && (
           <section className="mt-24" aria-labelledby="relacionados">
             <Reveal>
-              <h2 id="relacionados" className="mb-8 text-2xl md:text-3xl">
+              <h2 id="relacionados" className="mb-8 font-sans text-lg font-semibold tracking-[0.24em] uppercase md:text-xl">
                 También te puede gustar
               </h2>
             </Reveal>

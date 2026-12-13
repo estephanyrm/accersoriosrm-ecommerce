@@ -47,7 +47,7 @@ export const SortSelect = () => {
       value={value}
       onValueChange={v => update({ orden: v === 'destacados' || !v ? null : String(v) })}
     >
-      <SelectTrigger className="h-10 min-w-52 bg-white/60" aria-label="Ordenar productos">
+      <SelectTrigger className="h-11 min-w-44 bg-white/60 sm:min-w-52 lg:h-10" aria-label="Ordenar productos">
         <SelectValue>{(v: SortOption) => SORT_OPTIONS[v]}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -172,7 +172,7 @@ export const MobileFilters = (props: { categories: CategoryLink[]; bounds: Bound
   <Sheet>
     <SheetTrigger
       render={
-        <Button variant="outline" className="h-10 lg:hidden">
+        <Button variant="outline" className="h-11 lg:hidden">
           <SlidersHorizontal /> Filtrar
         </Button>
       }
