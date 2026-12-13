@@ -24,7 +24,8 @@ export class CheckoutError extends Error {}
  * Crea el pedido en una transacción: precios/stock desde la BD, descuento del inventario (reserva),
  * consumo del cupón y alta/actualización del cliente en el CRM.
  */
-export async function createOrder(data: CheckoutData) {
+/** userId: cuenta con sesión que hace la compra; su ficha de clienta queda unida a la cuenta */
+export async function createOrder(data: CheckoutData, userId?: string) {
   return db.$transaction(
     async tx => {
       const quote = await buildQuote(
@@ -78,6 +79,10 @@ export async function createOrder(data: CheckoutData) {
           ...(data.acceptsMarketing && { acceptsMarketing: true }),
         },
       });
+
+      // Compra con sesión: une la ficha a la cuenta para que el pedido salga en "Mis pedidos"
+      if (userId && !customer.userId && !(await tx.customer.count({ where: { userId } })))
+        await tx.customer.update({ where: { id: customer.id }, data: { userId } });
 
       const address = { department: data.department, city: data.city, line1: data.line1, line2: data.line2 || null };
       const existingAddress = await tx.address.findFirst({ where: { customerId: customer.id, ...address } });

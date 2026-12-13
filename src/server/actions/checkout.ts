@@ -96,8 +96,12 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
   const manual = MANUAL_PAYMENT_INSTRUCTIONS[parsed.data.paymentMethod as ManualPaymentMethod];
   if (manual && !manual.enabled) return { ok: false, error: `${manual.label} no está disponible. Elige otro método de pago.` };
 
+  // Con sesión, el pedido va al correo de la cuenta (así aparece en "Mis pedidos")
+  const session = await getSession();
+  if (session) parsed.data.email = session.user.email.toLowerCase();
+
   try {
-    const { order, payment } = await createOrder(parsed.data);
+    const { order, payment } = await createOrder(parsed.data, session?.user.id);
     await invalidateOrderProducts(order.id);
     const details = await getOrderByToken(order.accessToken);
     if (details) await sendOrderReceived(details);
