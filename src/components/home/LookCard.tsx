@@ -26,7 +26,7 @@ export const LookCard = ({ look }: { look: ShopLook }) => (
       </PopoverTrigger>
       <PopoverContent side="top" align="end" sideOffset={10} className="w-80 gap-0 rounded-xl p-0">
         <p className="border-b px-4 py-3 text-[0.7rem] font-semibold tracking-[0.22em] text-muted-foreground uppercase">
-          En este look
+          Completa el look
         </p>
         <ul className="divide-y">
           {look.products.map(p => (

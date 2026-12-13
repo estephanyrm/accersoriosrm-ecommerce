@@ -310,11 +310,11 @@ export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
   return out;
 }
 
-/** "Compra el look": foto de la modelo y las piezas que lleva puestas */
+/** "Compra el look": foto de la modelo y piezas del catálogo para completar ese estilo */
 const LOOKS = [
-  { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
+  { image: '/img/looks/look-azul.webp', alt: 'Modelo con blusa azul, aretes de flor en mostacilla y pulsera dorada', products: ['aretes-gota-azul', 'aretes-estrella-mostacilla', 'pulsera-medalla-personalizada'] },
+  { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con blusa naranja, aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
   { image: '/img/looks/look-candongas.webp', alt: 'Modelo con candongas, topos y earcuff dorados', products: ['candongas-circonias-set', 'topos-huggie-circonias', 'earcuff-dorado-estrellas'] },
-  { image: '/img/looks/look-manos.webp', alt: 'Manos con pulsera negra de balines y anillo en mostacilla', products: ['pulsera-negra-balines-dije', 'anillo-mostacilla-negro-dorado'] },
 ];
 
 export type ShopLook = { image: string; alt: string; products: QuickAddProduct[] };
