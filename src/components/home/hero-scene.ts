@@ -22,8 +22,8 @@ type Options = {
   reducedMotion: boolean;
   /** Joya bajo el puntero (null al salir) con su posición en pantalla, para la etiqueta */
   onJewelHover?: (hover: { file: string; x: number; y: number } | null) => void;
-  /** Toque o clic en una joya */
-  onJewelSelect?: (file: string) => void;
+  /** Toque o clic en una joya, con el punto de pantalla donde ocurrió */
+  onJewelSelect?: (file: string, point: { x: number; y: number }) => void;
   onReady: () => void;
   onError: (error: unknown) => void;
 };
@@ -387,7 +387,7 @@ export function createHeroScene(container: HTMLElement, opts: Options): HeroScen
   const onCanvasDown = (e: PointerEvent) => {
     const hit = hitTest(e);
     if (hit === 'coin') restart();
-    else if (hit) onJewelSelect?.(hit.file);
+    else if (hit) onJewelSelect?.(hit.file, { x: e.clientX, y: e.clientY });
   };
   pointerTarget.addEventListener('pointermove', onSectionMove);
   pointerTarget.addEventListener('pointerleave', onSectionLeave);

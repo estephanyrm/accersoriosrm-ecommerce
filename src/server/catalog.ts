@@ -251,24 +251,79 @@ export const HERO_JEWEL_PRODUCTS: Record<string, string> = {
   // La pulsera negra con balines oro rosa aún no está en el catálogo: sin etiqueta ni enlace
 };
 
-export type HeroJewelInfo = { name: string; price: number; href: string };
+/** Lo necesario para agregar una pieza a la bolsa sin abrir su ficha (variante por defecto) */
+export type QuickAddProduct = {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string | null;
+  price: number;
+  variantId: string;
+  stock: number;
+  href: string;
+};
 
-/** Nombre y precio de las joyas del banner (solo las publicadas) */
+/** Piezas publicadas listas para "agregar a la bolsa", en el orden pedido; omite las que no existen */
+async function getQuickAddProducts(slugs: string[]): Promise<Record<string, QuickAddProduct>> {
+  const rows = await db.product.findMany({
+    where: { ...publishedWhere, slug: { in: slugs } },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      price: true,
+      media: { where: { type: 'IMAGE' }, orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+      variants: { where: { isActive: true }, orderBy: { sortOrder: 'asc' }, select: { id: true, price: true, stock: true } },
+    },
+  });
+  const out: Record<string, QuickAddProduct> = {};
+  for (const p of rows) {
+    const variant = p.variants.find(v => v.stock > 0) ?? p.variants[0];
+    if (!variant) continue;
+    out[p.slug] = {
+      productId: p.id,
+      slug: p.slug,
+      name: p.name,
+      image: p.media[0]?.url ?? null,
+      price: variant.price ?? p.price,
+      variantId: variant.id,
+      stock: variant.stock,
+      href: `/producto/${p.slug}`,
+    };
+  }
+  return out;
+}
+
+export type HeroJewelInfo = QuickAddProduct;
+
+/** Joyas del banner que están publicadas, por archivo de imagen */
 export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
   'use cache';
   cacheLife('hours');
   cacheTag(CACHE_TAGS.catalog);
 
-  const rows = await db.product.findMany({
-    where: { ...publishedWhere, slug: { in: Object.values(HERO_JEWEL_PRODUCTS) } },
-    select: { slug: true, name: true, price: true, variants: { where: { isActive: true }, select: { price: true } } },
-  });
+  const products = await getQuickAddProducts(Object.values(HERO_JEWEL_PRODUCTS));
   const out: Record<string, HeroJewelInfo> = {};
   for (const [file, slug] of Object.entries(HERO_JEWEL_PRODUCTS)) {
-    const p = rows.find(r => r.slug === slug);
-    if (!p) continue;
-    const prices = p.variants.map(v => v.price ?? p.price);
-    out[file] = { name: p.name, price: prices.length ? Math.min(...prices) : p.price, href: `/producto/${p.slug}` };
+    if (products[slug]) out[file] = products[slug];
   }
   return out;
+}
+
+/** "Compra el look": foto de la modelo y las piezas que lleva puestas */
+const LOOKS = [
+  { image: '/img/looks/look-aretes-collar.webp', alt: 'Modelo con aretes de colores y collar dorado', products: ['aretes-estrella-mostacilla', 'collar-choker-mostacilla'] },
+  { image: '/img/looks/look-candongas.webp', alt: 'Modelo con candongas, topos y earcuff dorados', products: ['candongas-circonias-set', 'topos-huggie-circonias', 'earcuff-dorado-estrellas'] },
+  { image: '/img/looks/look-manos.webp', alt: 'Manos con pulsera negra de balines y anillo en mostacilla', products: ['pulsera-negra-balines-dije', 'anillo-mostacilla-negro-dorado'] },
+];
+
+export type ShopLook = { image: string; alt: string; products: QuickAddProduct[] };
+
+export async function getShopLooks(): Promise<ShopLook[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const products = await getQuickAddProducts(LOOKS.flatMap(l => l.products));
+  return LOOKS.map(l => ({ image: l.image, alt: l.alt, products: l.products.flatMap(slug => products[slug] ?? []) }));
 }

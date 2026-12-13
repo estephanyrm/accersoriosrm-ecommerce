@@ -57,6 +57,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-playfair), ui-serif, Georgia, serif;
   --font-swash: var(--font-alex-brush), cursive;
+  --font-display: var(--font-instrument), var(--font-playfair), ui-serif, Georgia, serif;
 
   --color-rm-cream: var(--rm-cream);
   --color-rm-gold: var(--rm-gold);

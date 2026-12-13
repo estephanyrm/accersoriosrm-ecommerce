@@ -2,11 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { DEFAULT_HERO_IMAGE } from '@/lib/hero';
 import { formatCOP } from '@/lib/format';
+import { quickAdd } from '@/lib/quick-add';
 import { cn } from '@/lib/utils';
 import type { HeroJewelInfo, HeroSlideData } from '@/server/catalog';
 
@@ -21,7 +21,7 @@ function supportsWebGL() {
 
 type Props = {
   slide: HeroSlideData | undefined;
-  /** Nombre, precio y enlace de las joyas de la escena, por archivo de imagen */
+  /** Piezas de la escena que están a la venta, por archivo de imagen */
   jewels: Record<string, HeroJewelInfo>;
 };
 
@@ -36,13 +36,10 @@ export const Hero3D = ({ slide, jewels }: Props) => {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [hover, setHover] = useState<{ file: string; x: number; y: number } | null>(null);
-  const router = useRouter();
-  // La escena se crea una vez; estas referencias le dan siempre los datos actuales
+  // La escena se crea una vez; esta referencia le da siempre los datos actuales
   const jewelsRef = useRef(jewels);
-  const routerRef = useRef(router);
   useEffect(() => {
     jewelsRef.current = jewels;
-    routerRef.current = router;
   });
 
   useEffect(() => {
@@ -63,9 +60,9 @@ export const Hero3D = ({ slide, jewels }: Props) => {
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onReady: () => setState('ready'),
           onJewelHover: setHover,
-          onJewelSelect: file => {
+          onJewelSelect: (file, { x, y }) => {
             const info = jewelsRef.current[file];
-            if (info) routerRef.current.push(info.href);
+            if (info) quickAdd(info, new DOMRect(x - 20, y - 20, 40, 40));
           },
           onError: error => {
             console.error('[hero-3d]', error);
@@ -84,8 +81,8 @@ export const Hero3D = ({ slide, jewels }: Props) => {
   }, []);
 
   const hovered = hover ? jewels[hover.file] : undefined;
-  const title = slide?.title ?? 'Lo que brilla hoy';
-  const highlight = slide?.highlight ?? 'se recuerda siempre';
+  const title = slide?.title ?? 'El regalo';
+  const highlight = slide?.highlight ?? 'perfecto';
 
   return (
     <section
@@ -130,6 +127,9 @@ export const Hero3D = ({ slide, jewels }: Props) => {
               style={{ left: hover.x, top: hover.y }}
             >
               {hovered.name} <span className="text-rm-gold">· {formatCOP(hovered.price)}</span>
+              <span className="ml-2 border-l border-rm-gold/30 pl-2 text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase">
+                Clic para agregar
+              </span>
             </div>
           )}
         </div>
@@ -137,11 +137,15 @@ export const Hero3D = ({ slide, jewels }: Props) => {
         {/* Texto */}
         <div className="relative order-2 flex items-center lg:order-1">
           <div className="w-full px-6 py-10 md:px-10 lg:py-16 lg:pr-4 lg:pl-[max(2rem,calc((100vw-90rem)/2+4.5rem))]">
-            <h2 className="animate-fade-up text-4xl leading-[1.05] [animation-delay:80ms] sm:text-5xl lg:text-6xl">
-              {title} {highlight && <span className="block text-rm-gold italic">{highlight}</span>}
+            <p className="animate-fade-up text-[0.7rem] font-medium tracking-[0.42em] text-rm-ink/70 uppercase [animation-delay:40ms] md:text-xs">
+              Edición Navidad
+            </p>
+            <h2 className="mt-4 animate-fade-up font-display text-[3.6rem] leading-[0.88] font-normal tracking-[-0.02em] text-rm-ink [animation-delay:80ms] sm:text-7xl lg:text-[5.6rem] xl:text-[6.4rem]">
+              {title}
+              {highlight && <span className="block pl-[0.9em] text-[#94692f] italic">{highlight}</span>}
             </h2>
             {slide?.subtitle && (
-              <p className="mt-5 max-w-sm animate-fade-up text-base text-muted-foreground [animation-delay:180ms] md:text-lg">
+              <p className="mt-6 max-w-xs animate-fade-up text-base text-rm-ink/75 [animation-delay:180ms] md:text-lg">
                 {slide.subtitle}
               </p>
             )}

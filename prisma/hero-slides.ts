@@ -1,10 +1,10 @@
 /** Slides del hero de la página de inicio (el primero es el texto del banner 3D). */
 export const heroSlides = [
   {
-    title: 'Lo que brilla hoy',
-    highlight: 'se recuerda siempre',
-    subtitle: 'Joyas bañadas en oro, de acabados finos y brillo duradero, para acompañarte en los momentos que vas a querer guardar.',
-    ctaLabel: 'Descubre la colección',
+    title: 'El regalo',
+    highlight: 'perfecto',
+    subtitle: 'Joyas bañadas en oro, listas para regalar esta Navidad.',
+    ctaLabel: 'Compra ahora',
     ctaHref: '/tienda',
     mediaUrl: '/img/hero/joyas-rm-travertino.webp',
   },

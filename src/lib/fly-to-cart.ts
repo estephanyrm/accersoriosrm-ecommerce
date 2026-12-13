@@ -2,11 +2,11 @@
  * Una miniatura de la pieza sale del botón "Añadir a la bolsa" y cae en la bolsa del encabezado.
  * La bolsa responde con un pequeño salto. Resuelve al terminar (o enseguida con movimiento reducido).
  */
-export const flyToCart = (from: HTMLElement, imageUrl: string | null): Promise<void> => {
+export const flyToCart = (from: HTMLElement | DOMRect, imageUrl: string | null): Promise<void> => {
   const target = document.querySelector<HTMLElement>('[data-cart-target]');
   if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
 
-  const start = from.getBoundingClientRect();
+  const start = from instanceof HTMLElement ? from.getBoundingClientRect() : from;
   const end = target.getBoundingClientRect();
   const size = 56;
   const x0 = start.left + start.width / 2 - size / 2;

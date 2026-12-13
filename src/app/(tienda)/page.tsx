@@ -4,6 +4,7 @@ import { Hero3D } from '@/components/home/Hero3D';
 import { InstagramStrip } from '@/components/home/InstagramStrip';
 import { Newsletter } from '@/components/home/Newsletter';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
+import { ShopTheLook } from '@/components/home/ShopTheLook';
 import { ValueProposition } from '@/components/home/ValueProposition';
 import { getHeroJewels, getHeroSlides } from '@/server/catalog';
 
@@ -16,6 +17,7 @@ export default async function HomePage() {
       <Hero3D slide={slides[0]} jewels={jewels} />
       <CategoryGrid />
       <ProductShowcase kind="bestSellers" title="Los más vendidos" href="/tienda" />
+      <ShopTheLook />
       <CollectionTrio />
       <ProductShowcase kind="newArrivals" title="Novedades" href="/tienda?orden=novedades" />
       <ProductShowcase
