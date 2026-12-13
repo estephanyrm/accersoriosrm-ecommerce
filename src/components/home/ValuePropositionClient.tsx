@@ -33,7 +33,10 @@ export const RevealGroup = ({ className, children }: { className?: string; child
   );
 };
 
-/** Video en bucle, sin sonido. Con movimiento reducido no se reproduce: queda la portada. */
+/**
+ * Video en bucle, sin sonido. Solo se descarga cuando está por entrar en pantalla y se pausa al salir
+ * (así no pesa en la carga inicial del inicio). Con movimiento reducido no se reproduce: queda la portada.
+ */
 export const ArchVideo = ({ src, poster, label }: { src: string; poster: string; label: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -41,29 +44,40 @@ export const ArchVideo = ({ src, poster, label }: { src: string; poster: string;
     const video = ref.current;
     if (!video) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
     const sync = () => {
-      if (reduced.matches) {
+      if (reduced.matches || !visible) {
         video.pause();
-        video.currentTime = 0;
-      } else {
-        video.muted = true;
-        void video.play().catch(() => {});
+        if (reduced.matches) video.currentTime = 0;
+        return;
       }
+      if (!video.getAttribute('src')) video.src = src;
+      video.muted = true;
+      void video.play().catch(() => {});
     };
-    sync();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(video);
     reduced.addEventListener('change', sync);
-    return () => reduced.removeEventListener('change', sync);
-  }, []);
+    return () => {
+      io.disconnect();
+      reduced.removeEventListener('change', sync);
+    };
+  }, [src]);
 
   return (
     <video
       ref={ref}
-      src={src}
       poster={poster}
       muted
       loop
       playsInline
-      preload="auto"
+      preload="none"
       aria-label={label}
       className="absolute inset-0 size-full object-cover"
     />
