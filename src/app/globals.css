@@ -112,6 +112,8 @@
   --animate-curtain: curtain 1.1s var(--ease-elegant) both;
   --animate-settle: settle 1.6s var(--ease-elegant) both;
   --animate-heart-pop: heart-pop 0.5s var(--ease-elegant);
+  /* Carrusel de Instagram: recorre media lista (la otra mitad es la copia) */
+  --animate-marquee: marquee 70s linear infinite;
   @keyframes curtain {
     from {
       clip-path: inset(100% 0 0 0);
@@ -328,4 +330,9 @@
   35% { transform: scale(1.35); }
   65% { transform: scale(0.92); }
   100% { transform: scale(1); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 0.25rem)); }
 }
