@@ -13,7 +13,7 @@ import { flyToCart } from '@/lib/fly-to-cart';
 import type { QuickAddProduct } from '@/server/catalog';
 import { useCart } from '@/stores/cart';
 import { CompleteTheLook } from './CompleteTheLook';
-import { StockStatus, VariantPicker, type VariantOption } from './VariantPicker';
+import { StockStatus, VariantPicker, type VariantOption, VARIANT_IMAGE_EVENT, type VariantImageDetail } from './VariantPicker';
 
 export type PurchaseProduct = {
   id: string;
@@ -58,7 +58,7 @@ export const ProductPurchase = ({
           name: product.name,
           variantName: product.variants.length > 1 ? variant.name : null,
           price: variant.price,
-          image: product.image,
+          image: variant.imageUrl ?? product.image,
           maxQuantity: variant.stock,
         },
         quantity,
@@ -85,6 +85,9 @@ export const ProductPurchase = ({
         onSelect={id => {
           setSelectedId(id);
           setQuantity(1);
+          const url = product.variants.find(v => v.id === id)?.imageUrl;
+          if (url)
+            window.dispatchEvent(new CustomEvent<VariantImageDetail>(VARIANT_IMAGE_EVENT, { detail: { slug: product.slug, url } }));
         }}
       />
 

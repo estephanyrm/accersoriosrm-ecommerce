@@ -172,7 +172,7 @@ export async function getProductBySlug(slug: string) {
       variants: {
         where: { isActive: true },
         orderBy: { sortOrder: 'asc' },
-        select: { id: true, sku: true, name: true, size: true, thickness: true, color: true, price: true, stock: true },
+        select: { id: true, sku: true, name: true, size: true, thickness: true, color: true, price: true, stock: true, imageUrl: true },
       },
     },
   });

@@ -91,6 +91,7 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
             name={product.name}
             slug={product.slug}
             media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
+            initialUrl={(product.variants.find(v => v.stock > 0) ?? product.variants[0])?.imageUrl}
           />
 
           <div className="flex flex-col gap-7 md:sticky md:top-28 md:self-start">
@@ -126,7 +127,7 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
                 name: product.name,
                 compareAtPrice: product.compareAtPrice,
                 image: images[0]?.url ?? null,
-                variants: product.variants.map(v => ({ id: v.id, name: v.name, price: v.price, stock: v.stock })),
+                variants: product.variants.map(v => ({ id: v.id, name: v.name, price: v.price, stock: v.stock, imageUrl: v.imageUrl })),
               }}
               complements={complements}
               aboveActions={

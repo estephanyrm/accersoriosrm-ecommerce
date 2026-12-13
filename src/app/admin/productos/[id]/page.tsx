@@ -75,6 +75,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
               thickness: text(v.thickness),
               color: text(v.color),
               price: v.price != null ? String(v.price) : '',
+              imageUrl: v.imageUrl ?? '',
               stock: String(v.stock),
               lowStockThreshold: String(v.lowStockThreshold),
               isActive: v.isActive,

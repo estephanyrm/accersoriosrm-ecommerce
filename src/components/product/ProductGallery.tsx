@@ -2,16 +2,17 @@
 
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState, ViewTransition } from 'react';
+import { useEffect, useRef, useState, ViewTransition } from 'react';
 import { productMorphName } from '@/components/catalog/ProductCard';
 import { cn } from '@/lib/utils';
+import { VARIANT_IMAGE_EVENT, type VariantImageDetail } from './VariantPicker';
 
 type Media = { id: string; type: 'IMAGE' | 'VIDEO'; url: string; alt: string | null };
 
 const ZOOM = 2.2;
 
-export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: string; slug: string }) => {
-  const [active, setActive] = useState(0);
+export const ProductGallery = ({ media, name, slug, initialUrl }: { media: Media[]; name: string; slug: string; initialUrl?: string | null }) => {
+  const [active, setActive] = useState(() => Math.max(0, media.findIndex(m => m.url === initialUrl)));
   const [zoomed, setZoomed] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const current = media[active];
@@ -33,8 +34,22 @@ export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: st
     setZoomed(false);
   };
 
+  // Al elegir una variante con foto propia (p. ej. "Negra"), la galería salta a esa foto
+  useEffect(() => {
+    const onVariant = (e: Event) => {
+      const { slug: from, url } = (e as CustomEvent<VariantImageDetail>).detail;
+      const i = media.findIndex(m => m.url === url);
+      if (from === slug && i >= 0) {
+        setActive(i);
+        setZoomed(false);
+      }
+    };
+    window.addEventListener(VARIANT_IMAGE_EVENT, onVariant);
+    return () => window.removeEventListener(VARIANT_IMAGE_EVENT, onVariant);
+  }, [media, slug]);
+
   return (
-    <div className="flex flex-col-reverse gap-3 md:flex-row">
+    <div className="flex flex-col-reverse gap-3 md:sticky md:top-28 md:flex-row md:items-start md:self-start">
       {media.length > 1 && (
         <ul className="flex gap-3 overflow-x-auto md:flex-col" aria-label="Galería del producto">
           {media.map((m, i) => (
@@ -45,14 +60,14 @@ export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: st
                 aria-label={`Ver ${m.type === 'VIDEO' ? 'video' : 'imagen'} ${i + 1}`}
                 aria-current={i === active}
                 className={cn(
-                  'relative block size-18 shrink-0 overflow-hidden border-2 bg-rm-sand transition-[border-color,opacity] duration-200',
+                  'relative block size-18 shrink-0 overflow-hidden border-2 bg-white transition-[border-color,opacity] duration-200',
                   i === active ? 'border-rm-gold' : 'border-transparent opacity-70 hover:border-border hover:opacity-100',
                 )}
               >
                 {m.type === 'VIDEO' ? (
                   <span className="grid size-full place-items-center text-xs font-semibold">Video</span>
                 ) : (
-                  <Image src={m.url} alt="" fill sizes="72px" className="object-cover" />
+                  <Image src={m.url} alt="" fill sizes="72px" className="object-contain" />
                 )}
               </button>
             </li>
@@ -64,7 +79,7 @@ export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: st
         <div
           ref={frame}
           className={cn(
-            'relative aspect-[3/4] flex-1 overflow-hidden bg-rm-sand [--zx:50%] [--zy:50%]',
+            'relative aspect-square w-full min-w-0 flex-1 overflow-hidden bg-white [--zx:50%] [--zy:50%]',
             canZoom && (zoomed ? 'cursor-zoom-out touch-none' : 'cursor-zoom-in'),
           )}
           onPointerMove={e => zoomed && aim(e.clientX, e.clientY)}
@@ -82,7 +97,7 @@ export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: st
             <video
               key={current.url}
               src={current.url}
-              className="size-full object-cover"
+              className="size-full object-contain"
               autoPlay
               muted
               loop
@@ -99,7 +114,7 @@ export const ProductGallery = ({ media, name, slug }: { media: Media[]; name: st
               priority
               sizes="(min-width: 1024px) 50vw, 100vw"
               style={{ transform: zoomed ? `scale(${ZOOM})` : undefined }}
-              className="animate-in object-cover [transform-origin:var(--zx)_var(--zy)] transition-transform duration-500 ease-elegant fade-in motion-reduce:transition-none"
+              className="animate-in object-contain [transform-origin:var(--zx)_var(--zy)] transition-transform duration-500 ease-elegant fade-in motion-reduce:transition-none"
             />
           ) : (
             <span className="absolute inset-0 grid place-items-center font-swash text-5xl text-rm-gold">RM</span>

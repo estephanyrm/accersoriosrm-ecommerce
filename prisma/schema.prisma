@@ -197,6 +197,8 @@ model ProductVariant {
   color             String?
   /// Si es null se usa el precio del producto
   price             Int?
+  /// Foto del producto que se muestra al elegir esta variante (una de las URLs de ProductMedia)
+  imageUrl          String?
   stock             Int                 @default(0)
   /// Umbral de stock crítico (PRD §4.2)
   lowStockThreshold Int                 @default(3)

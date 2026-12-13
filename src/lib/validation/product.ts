@@ -21,6 +21,8 @@ export const variantSchema = z.object({
   thickness: optionalText(30),
   color: optionalText(30),
   price: optionalMoney,
+  /** Foto que se muestra al elegir esta variante */
+  imageUrl: z.string().trim().max(500).optional().nullable().transform(v => v || null),
   /** Solo se usa al crear la variante; después el stock se mueve desde Inventario */
   stock: z.coerce.number<string | number>().int().min(0).max(100_000).default(0),
   lowStockThreshold: z.coerce.number<string | number>().int().min(0).max(1000).default(3),

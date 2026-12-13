@@ -64,6 +64,7 @@ export const ProductForm = ({
   const variants = useFieldArray({ control, name: 'variants', keyName: 'key' });
   const media = useFieldArray({ control, name: 'media', keyName: 'key' });
   const [price, costPrice] = useWatch({ control, name: ['price', 'costPrice'] });
+  const photos = (useWatch({ control, name: 'media' }) ?? []).filter(m => m.type !== 'VIDEO');
   const margin = Number(price) > 0 ? Math.round(((Number(price) - Number(costPrice || 0)) / Number(price)) * 100) : 0;
   const cost = Number(costPrice) || 0;
   /** Precio que deja el % de ganancia del negocio, redondeado hacia arriba a 500 pesos */
@@ -193,13 +194,14 @@ export const ProductForm = ({
 
         <Section title="Variantes" description="Tallas, grosores o colores. El stock inicial solo se define al crear la variante; luego se ajusta desde Inventario.">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[840px] text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="pb-2 font-medium">Nombre</th>
                   <th className="pb-2 font-medium">SKU</th>
                   <th className="pb-2 font-medium">Talla</th>
                   <th className="pb-2 font-medium">Grosor</th>
+                  <th className="pb-2 font-medium">Foto</th>
                   <th className="pb-2 font-medium">Precio propio</th>
                   <th className="pb-2 font-medium">Stock</th>
                   <th className="pb-2 font-medium">Mínimo</th>
@@ -223,6 +225,22 @@ export const ProductForm = ({
                     </td>
                     <td className="w-20 pr-2 pb-2">
                       <Input className="bg-white!" aria-label={`Grosor variante ${i + 1}`} {...register(`variants.${i}.thickness`)} />
+                    </td>
+                    <td className="w-32 pr-2 pb-2">
+                      <select
+                        className={cn(selectClass, 'mt-0')}
+                        aria-label={`Foto de la variante ${i + 1}`}
+                        title="La foto que se muestra cuando la clienta elige esta opción"
+                        {...register(`variants.${i}.imageUrl`)}
+                      >
+                        <option value="">Ninguna</option>
+                        {photos.map((m, n) => (
+                          <option key={m.url} value={m.url}>
+                            Foto {n + 1}
+                            {n === 0 ? ' (portada)' : ''}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="w-28 pr-2 pb-2">
                       <Input inputMode="numeric" placeholder="Igual" className="bg-white!" aria-label={`Precio propio variante ${i + 1}`} {...register(`variants.${i}.price`)} />
