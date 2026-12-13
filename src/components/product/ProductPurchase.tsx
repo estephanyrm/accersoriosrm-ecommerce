@@ -8,7 +8,9 @@ import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { Button } from '@/components/ui/button';
 import { discountPercent, formatCOP } from '@/lib/format';
 import { flyToCart } from '@/lib/fly-to-cart';
+import type { QuickAddProduct } from '@/server/catalog';
 import { useCart } from '@/stores/cart';
+import { CompleteTheLook } from './CompleteTheLook';
 import { StockStatus, VariantPicker, type VariantOption } from './VariantPicker';
 
 export type PurchaseProduct = {
@@ -20,7 +22,17 @@ export type PurchaseProduct = {
   variants: VariantOption[];
 };
 
-export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
+export const ProductPurchase = ({
+  product,
+  complements = [],
+  aboveActions,
+}: {
+  product: PurchaseProduct;
+  /** Piezas de otras categorías para "Completa el look" */
+  complements?: QuickAddProduct[];
+  /** Se muestra justo encima de los botones de compra (p. ej. "Me encanta") */
+  aboveActions?: React.ReactNode;
+}) => {
   const firstAvailable = product.variants.find(v => v.stock > 0) ?? product.variants[0];
   const [selectedId, setSelectedId] = useState(firstAvailable?.id ?? '');
   const [quantity, setQuantity] = useState(1);
@@ -74,6 +86,8 @@ export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
 
       {variant ? <StockStatus stock={variant.stock} /> : <StockStatus stock={0} />}
 
+      {aboveActions}
+
       <div className="flex flex-col gap-3 sm:flex-row">
         {available && (
           <QuantityStepper value={quantity} max={variant?.stock ?? 1} onChange={setQuantity} />
@@ -108,6 +122,13 @@ export const ProductPurchase = ({ product }: { product: PurchaseProduct }) => {
         >
           <Zap /> Comprar ahora
         </Button>
+      )}
+
+      {complements.length > 0 && (
+        <CompleteTheLook
+          products={complements}
+          main={available && variant ? { name: product.name, price: variant.price * quantity, commit: prepare } : null}
+        />
       )}
     </div>
   );

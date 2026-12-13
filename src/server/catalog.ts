@@ -327,3 +327,27 @@ export async function getShopLooks(): Promise<ShopLook[]> {
   const products = await getQuickAddProducts(LOOKS.flatMap(l => l.products));
   return LOOKS.map(l => ({ image: l.image, alt: l.alt, products: l.products.flatMap(slug => products[slug] ?? []) }));
 }
+
+/** Ficha de producto: piezas de otras categorías para "Completa el look" (con stock, más vendidas primero) */
+export async function getCompleteTheLook(categoryId: string, excludeId: string, take = 2): Promise<QuickAddProduct[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(CACHE_TAGS.catalog);
+
+  const rows = await db.product.findMany({
+    where: {
+      ...publishedWhere,
+      categoryId: { not: categoryId },
+      id: { not: excludeId },
+      variants: { some: { isActive: true, stock: { gt: 0 } } },
+    },
+    orderBy: [{ isBestSeller: 'desc' }, { createdAt: 'desc' }],
+    take: take * 3,
+    select: { slug: true, categoryId: true },
+  });
+  // Una pieza por categoría, para que el look combine tipos distintos (p. ej. aretes + pulsera)
+  const seen = new Set<string>();
+  const slugs = rows.filter(r => !seen.has(r.categoryId) && seen.add(r.categoryId)).slice(0, take).map(r => r.slug);
+  const products = await getQuickAddProducts(slugs);
+  return slugs.flatMap(s => products[s] ?? []);
+}
