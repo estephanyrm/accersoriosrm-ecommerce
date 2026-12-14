@@ -2,7 +2,7 @@ import { ArchVideo, RevealGroup } from './ValuePropositionClient';
 
 const values = [
   { title: 'Hechas a mano', text: 'Muchas de nuestras piezas se tejen y se arman una a una en Pereira.' },
-  { title: 'Baño de oro 18k y 24k', text: 'Un brillo cálido que dura mucho después de estrenarla.' },
+  { title: 'Baño de oro 18k', text: 'Un brillo cálido que dura mucho después de estrenarla.' },
   { title: 'Acero inoxidable', text: 'No se oxidan ni manchan la piel. Aptas para pieles sensibles.' },
   { title: 'Resistentes al agua', text: 'Úsalas en la ducha, el gimnasio o la playa sin quitártelas.' },
 ];

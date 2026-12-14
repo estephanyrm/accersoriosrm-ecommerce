@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -21,15 +21,6 @@ const PHOTOS_DIR = path.join(process.cwd(), 'public/img/nosotros');
 const mainPhoto = existsSync(path.join(PHOTOS_DIR, 'familia.jpg'))
   ? { src: '/img/nosotros/familia.jpg', alt: 'La familia Ruales Mazo, detrás de Accesorios RM' }
   : { src: '/img/nosotros/feria-stand.jpg', alt: 'El equipo de Accesorios RM en su stand de feria, con aretes, pulseras y collares' };
-
-/** Fotos de ferias en public/img/nosotros/ferias (la sección se oculta mientras esté vacía). */
-const fairPhotos = existsSync(path.join(PHOTOS_DIR, 'ferias'))
-  ? readdirSync(path.join(PHOTOS_DIR, 'ferias'))
-      .filter(f => /\.(jpe?g|webp|png)$/i.test(f))
-      .sort()
-      .slice(0, 8)
-      .map(f => `/img/nosotros/ferias/${f}`)
-  : [];
 
 export default function AboutPage() {
   return (
@@ -91,28 +82,6 @@ export default function AboutPage() {
           <p>Están pensados para acompañar tu outfit de todos los días o para brillar en una ocasión especial.</p>
         </Reveal>
       </section>
-
-      {fairPhotos.length > 0 && (
-        <section aria-labelledby="ferias" className="container grid gap-10 pb-16 md:grid-cols-[2fr_3fr] md:gap-16 md:pb-24">
-          <Reveal>
-            <h2 id="ferias" className="text-3xl leading-tight md:text-4xl">
-              Nos vemos en ferias
-            </h2>
-          </Reveal>
-          <ul
-            className={cn(
-              'grid gap-2',
-              fairPhotos.length === 1 ? 'max-w-md' : fairPhotos.length === 2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3',
-            )}
-          >
-            {fairPhotos.map((src, i) => (
-              <Reveal as="li" variant="mask" delay={(i % 3) * 110} key={src} className="relative aspect-[3/4] overflow-hidden bg-rm-sand">
-                <Image src={src} alt="Accesorios RM en una feria" fill sizes="(min-width: 768px) 30vw, 90vw" className="object-cover" />
-              </Reveal>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="bg-rm-sand/60">
         <Reveal className="container flex flex-col items-center gap-6 py-16 text-center md:py-20">
