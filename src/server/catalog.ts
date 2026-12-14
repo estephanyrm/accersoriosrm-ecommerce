@@ -245,13 +245,39 @@ export async function getHeroSlides() {
 
 export type HeroSlideData = Awaited<ReturnType<typeof getHeroSlides>>[number];
 
-/** Joyas del banner principal: archivo de la imagen → producto de la tienda */
+/** Joyas del banner principal: archivo de la imagen → producto de la tienda (por URL) */
 export const HERO_JEWEL_PRODUCTS: Record<string, string> = {
   'candongas-gruesas': 'candongas-gruesas-doradas',
   'collar-tulipan': 'set-tulipan',
-  'pulsera-roja': 'pulsera-roja-balines-dorados',
-  // La pulsera negra con balines oro rosa aún no está en el catálogo: sin etiqueta ni enlace
 };
+
+/**
+ * Joyas del banner enlazadas por SKU: siguen funcionando aunque cambie el nombre o la URL del producto.
+ * Vale el SKU exacto de una variante o su prefijo (PUL-MAC-ROJ encuentra PUL-MAC-ROJ-4MM).
+ */
+export const HERO_JEWEL_SKUS: Record<string, string> = {
+  'pulsera-roja': 'PUL-MAC-ROJ',
+  'pulsera-negra': 'PUL-8BAL-NEG',
+};
+
+/** URL del producto publicado al que pertenece cada SKU (o prefijo de SKU) */
+async function slugsBySku(skus: string[]): Promise<Record<string, string>> {
+  const variants = await db.productVariant.findMany({
+    where: {
+      product: publishedWhere,
+      OR: skus.flatMap(sku => [{ sku: { equals: sku, mode: 'insensitive' as const } }, { sku: { startsWith: `${sku}-`, mode: 'insensitive' as const } }]),
+    },
+    select: { sku: true, product: { select: { slug: true } } },
+  });
+  const out: Record<string, string> = {};
+  for (const sku of skus) {
+    const match =
+      variants.find(v => v.sku.toUpperCase() === sku.toUpperCase()) ??
+      variants.find(v => v.sku.toUpperCase().startsWith(`${sku.toUpperCase()}-`));
+    if (match) out[sku] = match.product.slug;
+  }
+  return out;
+}
 
 /** Lo necesario para agregar una pieza a la bolsa sin abrir su ficha (variante por defecto) */
 export type QuickAddProduct = {
@@ -304,9 +330,15 @@ export async function getHeroJewels(): Promise<Record<string, HeroJewelInfo>> {
   cacheLife('hours');
   cacheTag(CACHE_TAGS.catalog);
 
-  const products = await getQuickAddProducts(Object.values(HERO_JEWEL_PRODUCTS));
+  const bySku = await slugsBySku(Object.values(HERO_JEWEL_SKUS));
+  const fileToSlug: Record<string, string> = { ...HERO_JEWEL_PRODUCTS };
+  for (const [file, sku] of Object.entries(HERO_JEWEL_SKUS)) {
+    if (bySku[sku]) fileToSlug[file] = bySku[sku];
+  }
+
+  const products = await getQuickAddProducts(Object.values(fileToSlug));
   const out: Record<string, HeroJewelInfo> = {};
-  for (const [file, slug] of Object.entries(HERO_JEWEL_PRODUCTS)) {
+  for (const [file, slug] of Object.entries(fileToSlug)) {
     if (products[slug]) out[file] = products[slug];
   }
   return out;
