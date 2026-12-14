@@ -50,11 +50,19 @@ export async function uploadFile(file: File, folder: string): Promise<{ url: str
 
     const res = await fetch(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: 'POST', body });
     if (!res.ok) {
-      console.error(`[uploads] Cloudinary ${res.status} (${folder}, ${file.type}, ${file.size} B): ${await res.text()}`);
+      const raw = await res.text();
+      console.error(`[uploads] Cloudinary ${res.status} (${folder}, ${file.type}, ${file.size} B): ${raw}`);
+      // Solo el equipo sube a Cloudinary (los comprobantes van a la base de datos): se le muestra el motivo real
+      let reason = '';
+      try {
+        reason = String((JSON.parse(raw) as { error?: { message?: string } }).error?.message ?? '').slice(0, 160);
+      } catch {
+        // Cloudinary no respondió con JSON: queda solo el código de error
+      }
       throw new UploadError(
         res.status === 401 || res.status === 403
-          ? 'Las credenciales de Cloudinary no son válidas'
-          : 'El servicio de imágenes no respondió. Intenta de nuevo.',
+          ? `Las credenciales de Cloudinary no son válidas${reason ? ` (${reason})` : ''}`
+          : `Cloudinary rechazó el archivo (error ${res.status}${reason ? `: ${reason}` : ''})`,
       );
     }
     const json = (await res.json()) as { secure_url: string; public_id: string };

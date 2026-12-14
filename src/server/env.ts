@@ -25,9 +25,10 @@ const schema = z.object({
   CRON_SECRET: z.string().min(16).optional(),
 
   // Cloudinary (imágenes, videos y comprobantes)
-  CLOUDINARY_CLOUD_NAME: z.string().optional(),
-  CLOUDINARY_API_KEY: z.string().optional(),
-  CLOUDINARY_API_SECRET: z.string().optional(),
+  // trim: un espacio o salto de línea pegado por error en Vercel hace que Cloudinary rechace todas las subidas
+  CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
+  CLOUDINARY_API_KEY: z.string().trim().optional(),
+  CLOUDINARY_API_SECRET: z.string().trim().optional(),
 });
 
 const parsed = schema.safeParse(
