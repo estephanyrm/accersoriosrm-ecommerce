@@ -7,6 +7,7 @@ import { ReceiptUpload } from '@/components/checkout/ReceiptUpload';
 import { RetryPayment } from '@/components/checkout/RetryPayment';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MANUAL_PAYMENT_INSTRUCTIONS, STORE, type ManualPaymentMethod } from '@/config/store';
+import { WHATSAPP_URL } from '@/constants/links';
 import { OrderStatus, PaymentMethod, PaymentStatus } from '@/generated/prisma/client';
 import { formatCOP, formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,12 @@ const STEPS = [
   { status: OrderStatus.SHIPPED, label: 'Enviado', icon: Truck },
   { status: OrderStatus.DELIVERED, label: 'Entregado', icon: PackageCheck },
 ] as const;
+
+const StepNumber = ({ n }: { n: number }) => (
+  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-rm-gold text-sm font-medium text-white" aria-hidden>
+    {n}
+  </span>
+);
 
 export default function OrderPage(props: PageProps<'/pedido/[token]'>) {
   return (
@@ -130,22 +137,69 @@ async function OrderDetail({ params, searchParams }: PageProps<'/pedido/[token]'
       {isPending && manual && (
         <section className="rounded-2xl border p-6">
           <h2 className="text-xl">Completa tu pago por {manual.label}</h2>
-          <p className="mt-2 text-muted-foreground">
-            Envía <strong className="text-foreground">{formatCOP(order.total)}</strong> y sube el comprobante. Reservamos tus piezas por{' '}
-            {STORE.unpaidOrderHours} horas.
-          </p>
-          <ul className="my-4 space-y-1 rounded-xl bg-rm-sand/60 p-4 font-mono text-sm">
-            {manual.lines.map(line => (
-              <li key={line}>{line}</li>
-            ))}
-            <li>Referencia: {orderLabel(order.number)}</li>
-          </ul>
           {order.paymentProofUrl ? (
-            <p className="flex items-center gap-2 text-success">
-              <CheckCircle2 className="size-5" /> Recibimos tu comprobante. Te avisaremos por correo cuando confirmemos el pago.
+            <p className="mt-4 flex items-center gap-2 text-success">
+              <CheckCircle2 className="size-5 shrink-0" /> Recibimos tu comprobante. Te avisaremos por correo cuando confirmemos el
+              pago.
             </p>
           ) : (
-            <ReceiptUpload token={order.accessToken} />
+            <>
+              <p className="mt-2 text-muted-foreground">
+                Tus piezas quedan reservadas hasta el{' '}
+                <strong className="text-foreground">
+                  {formatDate(new Date(new Date(order.createdAt).getTime() + STORE.unpaidOrderHours * 3_600_000), {
+                    dateStyle: 'long',
+                    timeStyle: 'short',
+                  })}
+                </strong>
+                . Sigue estos pasos:
+              </p>
+              <ol className="mt-5 space-y-5">
+                <li className="flex gap-3">
+                  <StepNumber n={1} />
+                  <div className="min-w-0 flex-1">
+                    <p>
+                      Abre {manual.label} y envía exactamente <strong>{formatCOP(order.total)}</strong> a:
+                    </p>
+                    <ul className="mt-2 space-y-1 rounded-xl bg-rm-sand/60 p-4 font-mono text-sm">
+                      {manual.lines.map(line => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+                <li className="flex gap-3">
+                  <StepNumber n={2} />
+                  <p className="min-w-0 flex-1">
+                    Si tu app te deja escribir un mensaje, pon tu número de pedido:{' '}
+                    <strong className="font-mono">{orderLabel(order.number)}</strong>
+                  </p>
+                </li>
+                <li className="flex gap-3">
+                  <StepNumber n={3} />
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <p>Toma un pantallazo del comprobante y súbelo aquí (foto o PDF, máximo 4 MB):</p>
+                    <ReceiptUpload token={order.accessToken} />
+                  </div>
+                </li>
+              </ol>
+              {WHATSAPP_URL && (
+                <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">
+                  ¿No pudiste subirlo?{' '}
+                  <a
+                    href={`${WHATSAPP_URL}?text=${encodeURIComponent(
+                      `Hola, te envío el comprobante de pago del pedido ${orderLabel(order.number)} por ${formatCOP(order.total)}.`,
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-foreground underline underline-offset-4"
+                  >
+                    Envíanoslo por WhatsApp
+                  </a>{' '}
+                  con tu número de pedido.
+                </p>
+              )}
+            </>
           )}
         </section>
       )}

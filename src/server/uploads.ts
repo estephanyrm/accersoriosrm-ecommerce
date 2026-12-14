@@ -24,14 +24,15 @@ const EXTENSIONS: Record<string, string> = {
 export class UploadError extends Error {}
 
 /**
- * Guarda un archivo subido. Con Cloudinary configurado lo sube allá (firmado);
- * si no, lo guarda en la base de datos y se sirve desde /api/media.
+ * Guarda un archivo subido. Las imágenes públicas van a Cloudinary (firmado) si está configurado.
+ * Los archivos privados (comprobantes, facturas) y todo lo demás se guardan en la base de datos y se
+ * sirven desde /api/media, que solo se los muestra al equipo: en Cloudinary quedarían con una URL pública.
  */
 export async function uploadFile(file: File, folder: string): Promise<{ url: string; publicId?: string }> {
   const ext = EXTENSIONS[file.type];
   if (!ext) throw new UploadError('Formato de archivo no permitido');
 
-  if (integrations.cloudinary) {
+  if (integrations.cloudinary && !PRIVATE_FOLDERS.has(folder)) {
     const name = `${Date.now()}-${randomBytes(8).toString('hex')}`;
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const params = { folder: `accesoriosrm/${folder}`, public_id: name, timestamp };
@@ -49,7 +50,7 @@ export async function uploadFile(file: File, folder: string): Promise<{ url: str
 
     const res = await fetch(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: 'POST', body });
     if (!res.ok) {
-      console.error(`[uploads] Cloudinary ${res.status}: ${await res.text()}`);
+      console.error(`[uploads] Cloudinary ${res.status} (${folder}, ${file.type}, ${file.size} B): ${await res.text()}`);
       throw new UploadError(
         res.status === 401 || res.status === 403
           ? 'Las credenciales de Cloudinary no son válidas'
