@@ -5,7 +5,7 @@ import { Building2, ChevronDown, CreditCard, Loader2, Lock, ShoppingBag, Smartph
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { toast } from '@/lib/toast';
 import { z } from 'zod';
@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { DEPARTMENT_NAMES, DEPARTMENTS } from '@/lib/colombia';
 import { formatCOP } from '@/lib/format';
+import { trackInitiateCheckout, trackPurchase } from '@/lib/pixel';
 import { cn } from '@/lib/utils';
 import { checkoutSchema, type CheckoutMethod } from '@/lib/validation/checkout';
 import { MANUAL_PAYMENT_INSTRUCTIONS, type ManualPaymentMethod } from '@/config/store';
@@ -158,6 +159,14 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
     };
   }, [params, syncCart]);
 
+  // Anuncios: una sola vez por visita al checkout, con la bolsa ya cargada
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!ready || !items.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackInitiateCheckout(items, cartSubtotal(items));
+  }, [ready, items]);
+
   const onSubmit = (data: FormInput) =>
     startSubmit(async () => {
       const result = await placeOrder({ ...data, items: lines, couponCode: quote?.coupon?.ok ? quote.coupon.code : undefined });
@@ -170,6 +179,8 @@ export const CheckoutForm = ({ onlinePayments }: { onlinePayments: boolean }) =>
         toast.error(result.error);
         return;
       }
+      // Anuncios: pedido hecho por Nequi, Daviplata o transferencia. Con Wompi la clienta todavía no ha pagado aquí.
+      if (data.paymentMethod !== 'WOMPI') trackPurchase(items, quote?.total ?? cartSubtotal(items));
       clearCart();
       if (result.redirectUrl.startsWith('http')) window.location.assign(result.redirectUrl);
       else router.push(result.redirectUrl);

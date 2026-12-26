@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { ConsentSettings } from '@/components/analytics/MetaPixel';
 import { LegalContact, LegalDocument } from '@/components/legal/LegalDocument';
 import { STORE, STORE_LEGAL } from '@/config/store';
+import { PIXEL_ID } from '@/lib/pixel';
 
 export const metadata: Metadata = {
   title: 'Política de tratamiento de datos personales',
@@ -49,6 +51,17 @@ export default function PrivacyPage() {
         <li>Proveedores de alojamiento web, base de datos y envío de correos.</li>
       </ul>
       <p>No vendemos ni cedemos tus datos a terceros para fines comerciales.</p>
+      {PIXEL_ID && (
+        <>
+          <p>
+            <strong>Medición de anuncios.</strong> Solo si lo aceptas, usamos el Pixel de Meta (Facebook e Instagram) para saber si
+            nuestra publicidad funciona. Meta recibe, mediante cookies, las páginas y productos que ves, lo que agregas a la bolsa,
+            el valor de tu pedido y datos técnicos como tu dirección IP y tu navegador, y puede tratarlos fuera de Colombia. No le
+            enviamos tu nombre, correo, celular ni dirección. Si no aceptas, puedes comprar igual.
+          </p>
+          <ConsentSettings />
+        </>
+      )}
 
       <h2>5. Tus derechos</h2>
       <p>Como titular de los datos tienes derecho a:</p>

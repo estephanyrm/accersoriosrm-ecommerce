@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { TrackProductView } from '@/components/analytics/MetaPixel';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { Reveal } from '@/components/motion/Reveal';
 import { ProductDescription } from '@/components/product/ProductDescription';
@@ -84,6 +85,7 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
     <main className="flex-1">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbData)} />
+      <TrackProductView id={product.id} name={product.name} price={prices.length ? Math.min(...prices) : product.price} />
 
       <div className="container py-8 md:py-12">
         <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-16">

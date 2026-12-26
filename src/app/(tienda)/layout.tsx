@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { MetaPixel } from '@/components/analytics/MetaPixel';
 import { AssistantWidget } from '@/components/assistant/AssistantWidget';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartHydration } from '@/components/cart/CartHydration';
@@ -16,6 +18,9 @@ export default function StoreLayout({ children }: LayoutProps<'/'>) {
       <CartDrawer />
       <CartHydration />
       <AssistantWidget />
+      <Suspense fallback={null}>
+        <MetaPixel />
+      </Suspense>
     </>
   );
 }

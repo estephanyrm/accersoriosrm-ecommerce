@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { trackAddToCart } from '@/lib/pixel';
 
 export type CartItem = {
   variantId: string;
@@ -38,7 +39,7 @@ export const useCart = create<CartState>()(
     set => ({
       items: [],
       isOpen: false,
-      add: (item, quantity = 1) =>
+      add: (item, quantity = 1) => {
         set(state => {
           const existing = state.items.find(i => i.variantId === item.variantId);
           const items = existing
@@ -49,7 +50,9 @@ export const useCart = create<CartState>()(
               )
             : [...state.items, { ...item, quantity: clamp(quantity, item.maxQuantity) }];
           return { items };
-        }),
+        });
+        trackAddToCart({ productId: item.productId, name: item.name, price: item.price, quantity });
+      },
       setQuantity: (variantId, quantity) =>
         set(state => ({
           items: state.items.map(i => (i.variantId === variantId ? { ...i, quantity: clamp(quantity, i.maxQuantity) } : i)),

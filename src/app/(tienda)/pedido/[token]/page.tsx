@@ -16,7 +16,12 @@ import { integrations } from '@/server/env';
 import { applyGatewayResult, getOrderByToken, orderLabel } from '@/server/orders';
 import { fetchTransaction } from '@/server/payments/wompi';
 
-export const metadata: Metadata = { title: 'Tu pedido', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: 'Tu pedido',
+  robots: { index: false, follow: false },
+  // La dirección lleva la clave del pedido: que no viaje como página de origen al salir de aquí
+  referrer: 'origin',
+};
 
 const STEPS = [
   { status: OrderStatus.PENDING_PAYMENT, label: 'Pedido recibido', icon: Clock },

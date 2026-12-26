@@ -72,11 +72,11 @@ export const STORE_FAQ = {
   /** Material base de las piezas doradas, p. ej. 'Acero inoxidable 316L con baño en oro de 18k' */
   baseMaterial: '',
   /** Si se oxidan o cambian de color con el uso, y en qué condiciones */
-  tarnish: '',
+  tarnish: 'Nuestras piezas no se oxidan.',
   /** Si se pueden mojar (ducha, piscina, mar) */
   water: '',
   /** Si son hipoalergénicas / aptas para piel sensible */
-  hypoallergenic: '',
+  hypoallergenic: 'Son antialérgicas.',
   /** Cuidado general de las piezas */
   care: 'Evita el contacto con perfumes, cremas y cloro. Guarda cada pieza en su bolsita individual, lejos de la humedad. Límpiala con un paño suave y seco.',
   /** Guías de tallas */
