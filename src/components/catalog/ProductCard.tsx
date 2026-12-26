@@ -5,6 +5,7 @@ import type { ProductCardData } from '@/lib/catalog';
 import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { discountPercent, formatCOP } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { CardAddButton } from './CardAddButton';
 
 /**
  * `morph`: la foto se transforma en la foto grande de la ficha al navegar. Solo donde la pieza aparece
@@ -23,7 +24,7 @@ export const ProductCard = ({
   const discount = discountPercent(product.price, product.compareAtPrice);
 
   return (
-    <article className="group relative flex flex-col">
+    <article className="group relative flex h-full flex-col">
       <Link href={`/producto/${product.slug}`} className="relative block aspect-[3/4] overflow-hidden bg-rm-sand">
         <MorphFrame name={morph ? productMorphName(product.slug) : undefined}>
         {primary ? (
@@ -90,6 +91,9 @@ export const ProductCard = ({
             <span className="whitespace-nowrap text-muted-foreground line-through">{formatCOP(product.compareAtPrice)}</span>
           )}
         </p>
+      </div>
+      <div className="mt-auto pt-3">
+        <CardAddButton product={product} />
       </div>
     </article>
   );

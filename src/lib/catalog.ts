@@ -51,4 +51,6 @@ export type ProductCardData = {
   inStock: boolean;
   /** Variante única: se puede agregar a la bolsa sin abrir la ficha */
   defaultVariantId: string | null;
+  /** Unidades de esa variante única (0 si hay varias) */
+  defaultVariantStock: number;
 };

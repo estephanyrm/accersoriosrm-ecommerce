@@ -50,6 +50,7 @@ const toCard = (p: CardRow): ProductCardData => {
     isOnSale: p.isOnSale || (p.compareAtPrice ?? 0) > minPrice,
     inStock: p.variants.some(v => v.stock > 0),
     defaultVariantId: p.variants.length === 1 ? p.variants[0].id : null,
+    defaultVariantStock: p.variants.length === 1 ? p.variants[0].stock : 0,
   };
 };
 
