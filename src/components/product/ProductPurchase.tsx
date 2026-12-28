@@ -35,8 +35,8 @@ export const ProductPurchase = ({
   /** Se muestra justo encima de los botones de compra (p. ej. "Me encanta") */
   aboveActions?: React.ReactNode;
 }) => {
-  const firstAvailable = product.variants.find(v => v.stock > 0) ?? product.variants[0];
-  const [selectedId, setSelectedId] = useState(firstAvailable?.id ?? '');
+  // Con varias opciones (letras, tallas) la clienta debe elegir: así nadie compra una por error
+  const [selectedId, setSelectedId] = useState(product.variants.length === 1 ? product.variants[0].id : '');
   const [quantity, setQuantity] = useState(1);
   const router = useRouter();
   const addToCart = useCart(s => s.add);
@@ -45,6 +45,16 @@ export const ProductPurchase = ({
   const actionsRef = useRef<HTMLDivElement>(null);
   const pastActions = usePastElement(actionsRef);
   const available = (variant?.stock ?? 0) > 0;
+  const pickerRef = useRef<HTMLDivElement>(null);
+  /** Falta elegir y todavía queda alguna opción con stock */
+  const mustChoose = !variant && product.variants.some(v => v.stock > 0);
+  const image = variant?.imageUrl ?? product.image;
+
+  const askToChoose = () => {
+    toast.warning('Primero elige una opción');
+    pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pickerRef.current?.querySelector<HTMLButtonElement>('[role=radio]')?.focus({ preventScroll: true });
+  };
 
   /** Prepara la pieza para la bolsa; se agrega al llamar el resultado (así el contador cambia cuando la pieza aterriza) */
   const prepare = () => {
@@ -64,13 +74,18 @@ export const ProductPurchase = ({
         quantity,
       );
   };
-  const price = variant?.price ?? 0;
+  const prices = product.variants.map(v => v.price);
+  const price = variant?.price ?? (prices.length ? Math.min(...prices) : 0);
+  const priceVaries = !variant && prices.some(p => p !== price);
   const discount = discountPercent(price, product.compareAtPrice);
 
   return (
     <div className="flex flex-col gap-6">
       <p className="flex items-baseline gap-3">
-        <span className="text-2xl font-semibold">{formatCOP(price)}</span>
+        <span className="text-2xl font-semibold">
+          {priceVaries && <span className="text-base font-normal">Desde </span>}
+          {formatCOP(price)}
+        </span>
         {discount > 0 && product.compareAtPrice && (
           <>
             <span className="text-lg text-muted-foreground line-through">{formatCOP(product.compareAtPrice)}</span>
@@ -79,19 +94,21 @@ export const ProductPurchase = ({
         )}
       </p>
 
-      <VariantPicker
-        variants={product.variants}
-        selectedId={selectedId}
-        onSelect={id => {
-          setSelectedId(id);
-          setQuantity(1);
-          const url = product.variants.find(v => v.id === id)?.imageUrl;
-          if (url)
-            window.dispatchEvent(new CustomEvent<VariantImageDetail>(VARIANT_IMAGE_EVENT, { detail: { slug: product.slug, url } }));
-        }}
-      />
+      <div ref={pickerRef} className="empty:hidden">
+        <VariantPicker
+          variants={product.variants}
+          selectedId={selectedId}
+          onSelect={id => {
+            setSelectedId(id);
+            setQuantity(1);
+            const url = product.variants.find(v => v.id === id)?.imageUrl;
+            if (url)
+              window.dispatchEvent(new CustomEvent<VariantImageDetail>(VARIANT_IMAGE_EVENT, { detail: { slug: product.slug, url } }));
+          }}
+        />
+      </div>
 
-      {variant ? <StockStatus stock={variant.stock} /> : <StockStatus stock={0} />}
+      {!mustChoose && <StockStatus stock={variant?.stock ?? 0} />}
 
       {aboveActions}
 
@@ -104,19 +121,22 @@ export const ProductPurchase = ({
           data-primary-cta
           size="xl"
           className="min-w-0 flex-1 max-[379px]:px-3 md:w-full md:flex-none lg:w-auto lg:flex-1"
-          disabled={!available}
+          disabled={!available && !mustChoose}
           onClick={e => {
+            if (mustChoose) return askToChoose();
             const commit = prepare();
             if (!commit) return;
             toast.success('Agregado a tu bolsa', { description: product.name });
-            void flyToCart(e.currentTarget, product.image).then(() => {
+            void flyToCart(e.currentTarget, image).then(() => {
               commit();
               openCart();
             });
           }}
         >
           <ShoppingBag />
-          {available ? (
+          {mustChoose ? (
+            'Elige una opción'
+          ) : available ? (
             <>
               <span className="max-[379px]:hidden">Añadir a la bolsa</span>
               <span className="min-[380px]:hidden">Añadir</span>
@@ -147,13 +167,13 @@ export const ProductPurchase = ({
         <StickyBuyBar
           show={pastActions}
           name={product.name}
-          image={product.image}
+          image={image}
           price={variant.price * quantity}
           onAdd={e => {
             const commit = prepare();
             if (!commit) return;
             toast.success('Agregado a tu bolsa', { description: product.name });
-            void flyToCart(e.currentTarget, product.image).then(() => {
+            void flyToCart(e.currentTarget, image).then(() => {
               commit();
               openCart();
             });

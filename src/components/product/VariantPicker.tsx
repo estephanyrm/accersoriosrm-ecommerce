@@ -29,7 +29,7 @@ export const VariantPicker = ({
   return (
     <fieldset>
       <legend className="tagline mb-3 text-xs text-muted-foreground">Elige una opción</legend>
-      <div className="flex flex-wrap gap-2" role="radiogroup">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Opciones">
         {variants.map(v => {
           const soldOut = v.stock <= 0;
           const selected = v.id === selectedId;
@@ -57,7 +57,7 @@ export const VariantPicker = ({
 
 export const StockStatus = ({ stock }: { stock: number }) => {
   if (stock <= 0)
-    return <p className="text-sm font-medium text-destructive">Agotado en esta opción</p>;
+    return <p className="text-sm font-medium text-destructive">Agotado</p>;
   if (stock <= 3)
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-rm-gold">

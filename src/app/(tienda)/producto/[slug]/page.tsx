@@ -93,7 +93,8 @@ export default async function ProductPage({ params }: PageProps<'/producto/[slug
             name={product.name}
             slug={product.slug}
             media={product.media.map(m => ({ id: m.id, type: m.type, url: m.url, alt: m.alt }))}
-            initialUrl={(product.variants.find(v => v.stock > 0) ?? product.variants[0])?.imageUrl}
+            // Con varias opciones abre con la portada; la foto cambia al elegir una
+            initialUrl={product.variants.length === 1 ? product.variants[0].imageUrl : null}
           />
 
           <div className="flex flex-col gap-7 md:sticky md:top-28 md:self-start">
