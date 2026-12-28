@@ -89,3 +89,24 @@ export const stockAdjustmentSchema = z.object({
   reason: z.enum(['RESTOCK', 'MANUAL_ADJUSTMENT', 'RETURN']),
   note: z.string().trim().max(300).optional(),
 });
+
+const wholeNumber = (message: string) =>
+  z
+    .union([z.number(), z.string().trim().regex(/^\d+$/, message)])
+    .transform(Number)
+    .pipe(z.number().int(message).min(0, message).max(99_999, 'Cantidad demasiado grande'));
+
+/** Corrección del inventario: se escribe la cantidad real, no la diferencia */
+export const stockEditSchema = z
+  .object({
+    variantId: z.string().min(1),
+    /** Stock que veía la persona al editar; evita borrar una venta hecha en ese momento */
+    expectedStock: wholeNumber('Actualiza la página e inténtalo de nuevo'),
+    stock: wholeNumber('Escribe la cantidad con números, sin decimales'),
+    lowStockThreshold: wholeNumber('Escribe el aviso con números, sin decimales'),
+    reason: z.enum(['RESTOCK', 'MANUAL_ADJUSTMENT', 'RETURN']),
+    note: z.string().trim().max(300).optional(),
+  })
+  .refine(v => v.reason === 'MANUAL_ADJUSTMENT' || v.stock >= v.expectedStock, {
+    message: 'Para bajar la cantidad elige "Corregir un error, pérdida o daño"',
+  });

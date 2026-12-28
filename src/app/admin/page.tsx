@@ -1,11 +1,13 @@
-import { AlertTriangle, ArrowRight, FileCheck2, PackageOpen, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowRight, FileCheck2, PackageOpen, Plus, TrendingUp, Warehouse } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
+import { buttonVariants } from '@/components/ui/button';
 import { OrderStatus, Prisma } from '@/generated/prisma/client';
 import { monthStartYMD, startOfDayCO, startOfMonthCO, todayCO } from '@/lib/dates';
 import { formatCOP, formatDate } from '@/lib/format';
 import { ORDER_STATUS } from '@/lib/labels';
+import { ORDERS_TO_FULFIL, ORDERS_WITH_RECEIPT } from '@/server/admin-orders-view';
 import { db } from '@/server/db';
 import { getFinanceReport } from '@/server/finance';
 import { orderLabel } from '@/server/orders';
@@ -21,8 +23,8 @@ export default async function DashboardPage() {
   const [today, month, toFulfil, receipts, recent, lowStock] = await Promise.all([
     db.order.aggregate({ where: { status: { in: SOLD }, paidAt: { gte: startOfDayCO(now) } }, _sum: { total: true }, _count: true }),
     db.order.aggregate({ where: { status: { in: SOLD }, paidAt: { gte: startOfMonthCO(now) } }, _sum: { total: true }, _count: true }),
-    db.order.count({ where: { status: { in: [OrderStatus.PAID, OrderStatus.PREPARING] } } }),
-    db.order.count({ where: { status: OrderStatus.PENDING_PAYMENT, paymentProofUrl: { not: null } } }),
+    db.order.count({ where: ORDERS_TO_FULFIL }),
+    db.order.count({ where: ORDERS_WITH_RECEIPT }),
     db.order.findMany({
       orderBy: { createdAt: 'desc' },
       take: 8,
@@ -44,13 +46,27 @@ export default async function DashboardPage() {
       : []),
     { label: 'Ventas de hoy', value: formatCOP(today._sum.total ?? 0), hint: `${today._count} pedidos`, icon: TrendingUp },
     { label: 'Ventas del mes', value: formatCOP(month._sum.total ?? 0), hint: `${month._count} pedidos`, icon: TrendingUp },
-    { label: 'Por preparar y enviar', value: toFulfil, hint: 'Pagados o en preparación', icon: PackageOpen, href: '/admin/pedidos?estado=PAID' },
-    { label: 'Comprobantes por revisar', value: receipts, hint: 'Pagos manuales', icon: FileCheck2, href: '/admin/pedidos?estado=PENDING_PAYMENT' },
+    { label: 'Por preparar y enviar', value: toFulfil, hint: 'Pagados o en preparación', icon: PackageOpen, href: '/admin/pedidos?ver=despachar' },
+    { label: 'Comprobantes por revisar', value: receipts, hint: 'Pagos manuales', icon: FileCheck2, href: '/admin/pedidos?ver=comprobantes' },
   ];
 
   return (
     <>
-      <PageHeader title={`Hola, ${user.name.split(' ')[0]}`} description={`Resumen al ${formatDate(now, { dateStyle: 'full' })}`} />
+      <PageHeader title={`Hola, ${user.name.split(' ')[0]}`} description={`Resumen al ${formatDate(now, { dateStyle: 'full' })}`}
+        actions={
+          <>
+            <Link href="/admin/inventario" className={buttonVariants({ variant: 'outline', className: 'h-9' })}>
+              <Warehouse /> Corregir inventario
+            </Link>
+            <Link href="/admin/productos/nuevo" className={buttonVariants({ variant: 'outline', className: 'h-9' })}>
+              <Plus /> Nuevo producto
+            </Link>
+            <Link href="/admin/pedidos/nueva-venta" className={buttonVariants({ variant: 'ink', className: 'h-9' })}>
+              <Plus /> Nueva venta
+            </Link>
+          </>
+        }
+      />
       <div className="space-y-8 p-6 lg:p-10">
         <ul className={`grid gap-4 sm:grid-cols-2 ${finance ? 'xl:grid-cols-5' : 'xl:grid-cols-4'}`}>
           {kpis.map(k => {
@@ -108,14 +124,18 @@ export default async function DashboardPage() {
           <section className="rounded-xl border bg-white">
             <div className="flex items-center gap-2 border-b px-5 py-4">
               <AlertTriangle className="size-4 text-amber-600" />
-              <h2 className="text-lg">Stock crítico</h2>
+              <h2 className="text-lg">Por agotarse</h2>
+              <Link href="/admin/inventario" className="ml-auto flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+                Ver inventario <ArrowRight className="size-4" />
+              </Link>
             </div>
             {lowStock.length === 0 ? (
               <p className="p-6 text-sm text-muted-foreground">Todo el inventario está por encima del mínimo.</p>
             ) : (
               <ul className="divide-y text-sm">
                 {lowStock.map(v => (
-                  <li key={v.id} className="flex items-center gap-3 px-5 py-3">
+                  <li key={v.id}>
+                    <Link href={`/admin/inventario?q=${encodeURIComponent(v.sku)}`} className="flex items-center gap-3 px-5 py-3 hover:bg-rm-cream">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{v.product}</p>
                       <p className="text-xs text-muted-foreground">
@@ -125,6 +145,7 @@ export default async function DashboardPage() {
                     <span className={v.stock === 0 ? 'font-semibold text-destructive' : 'font-semibold text-amber-700'}>
                       {v.stock === 0 ? 'Agotado' : `${v.stock} und.`}
                     </span>
+                    </Link>
                   </li>
                 ))}
               </ul>

@@ -89,7 +89,7 @@ export const CategoryDialog = ({ category }: { category?: CategoryValues }) => {
               <div>
                 <Label htmlFor="cat-slug">Dirección en la tienda</Label>
                 <div className="mt-1 flex items-center rounded-lg border border-input bg-white pl-2.5 text-sm text-muted-foreground focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-                  accesoriosrm.vercel.app/
+                  accesoriosrm.com/
                   <input id="cat-slug" value={values.slug} onChange={e => set('slug', e.target.value)} className="h-9 min-w-0 flex-1 rounded-r-lg bg-transparent pr-2 text-foreground outline-none" />
                 </div>
                 {category && values.slug !== category.slug && (

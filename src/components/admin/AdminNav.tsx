@@ -24,8 +24,10 @@ export const ADMIN_NAV: Item[] = [
   { href: '/admin/equipo', label: 'Equipo', icon: ShieldCheck, roles: ['SUPER_ADMIN'] },
 ];
 
-const List = ({ pathname, role }: { pathname: string; role: string }) => (
-  <nav aria-label="Panel" className="flex gap-1 overflow-x-auto lg:flex-col">
+type NavProps = { role: string; /** Pedidos que esperan algo del equipo */ pendingOrders: number };
+
+const List = ({ pathname, role, pendingOrders }: NavProps & { pathname: string }) => (
+  <nav aria-label="Panel" className="flex gap-1 overflow-x-auto [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin] lg:flex-col">
     {ADMIN_NAV.filter(i => !i.roles || i.roles.includes(role)).map(item => {
       const active = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
       return (
@@ -40,16 +42,21 @@ const List = ({ pathname, role }: { pathname: string; role: string }) => (
         >
           <item.icon className={cn('size-4', active && 'text-rm-gold-light')} />
           {item.label}
+          {item.href === '/admin/pedidos' && pendingOrders > 0 && (
+            <span className="ml-auto rounded-full bg-rm-gold px-2 py-0.5 text-xs font-semibold text-rm-ink" aria-label={`${pendingOrders} por atender`}>
+              {pendingOrders}
+            </span>
+          )}
         </Link>
       );
     })}
   </nav>
 );
 
-const Current = ({ role }: { role: string }) => <List pathname={usePathname()} role={role} />;
+const Current = (props: NavProps) => <List pathname={usePathname()} {...props} />;
 
-export const AdminNav = ({ role }: { role: string }) => (
-  <Suspense fallback={<List pathname="" role={role} />}>
-    <Current role={role} />
+export const AdminNav = (props: NavProps) => (
+  <Suspense fallback={<List pathname="" {...props} />}>
+    <Current {...props} />
   </Suspense>
 );

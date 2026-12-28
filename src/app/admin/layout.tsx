@@ -5,6 +5,8 @@ import { AdminNav } from '@/components/admin/AdminNav';
 import { SignOutButton } from '@/components/auth/SignOutButton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROLE } from '@/lib/labels';
+import { ORDERS_TO_FULFIL, ORDERS_WITH_RECEIPT } from '@/server/admin-orders-view';
+import { db } from '@/server/db';
 import { requireStaff } from '@/server/session';
 
 export const metadata: Metadata = {
@@ -37,13 +39,16 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
 
 async function StaffNav() {
   const { user } = await requireStaff();
+  const pendingOrders = await db.order.count({ where: { OR: [ORDERS_TO_FULFIL, ORDERS_WITH_RECEIPT] } });
   return (
     <>
-      <AdminNav role={user.role} />
-      <div className="order-first rounded-lg bg-white/5 p-3 text-sm lg:order-none">
-        <p className="truncate font-medium">{user.name}</p>
-        <p className="text-xs text-white/50">{ROLE[user.role]}</p>
-        <SignOutButton variant="ghost" className="mt-2 h-8 w-full justify-start px-2 text-white/70 hover:bg-white/10 hover:text-white" />
+      <AdminNav role={user.role} pendingOrders={pendingOrders} />
+      <div className="order-first rounded-lg bg-white/5 p-3 text-sm max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-3 lg:order-none">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{user.name}</p>
+          <p className="text-xs text-white/50">{ROLE[user.role]}</p>
+        </div>
+        <SignOutButton variant="ghost" className="mt-2 h-8 w-full justify-start px-2 max-lg:mt-0 max-lg:w-auto text-white/70 hover:bg-white/10 hover:text-white" />
       </div>
     </>
   );

@@ -3,7 +3,7 @@
 import { updateTag } from 'next/cache';
 import { z } from 'zod';
 import { InventoryReason, Prisma } from '@/generated/prisma/client';
-import { productSchema, stockAdjustmentSchema, type ProductInput } from '@/lib/validation/product';
+import { productSchema, stockAdjustmentSchema, stockEditSchema, type ProductInput } from '@/lib/validation/product';
 import { CACHE_TAGS } from '../catalog';
 import { db } from '../db';
 import { assertStaff } from '../session';
@@ -111,5 +111,47 @@ export async function adjustStock(input: z.input<typeof stockAdjustmentSchema>) 
     return { ok: true as const, stock: variant.stock };
   } catch (error) {
     return { ok: false as const, error: error instanceof Error ? error.message : 'No se pudo ajustar' };
+  }
+}
+
+export type EditStockResult = { ok: true; stock: number } | { ok: false; error: string; currentStock?: number };
+
+/** Corrige el inventario con la cantidad real. La diferencia queda en "Últimos movimientos". */
+export async function editStock(input: z.input<typeof stockEditSchema>): Promise<EditStockResult> {
+  const { user } = await assertStaff();
+  const parsed = stockEditSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Datos inválidos' };
+  const { variantId, expectedStock, stock, lowStockThreshold, reason, note } = parsed.data;
+
+  try {
+    const result = await db.$transaction(async tx => {
+      // Solo guarda si el stock sigue siendo el que se veía en pantalla
+      const { count } = await tx.productVariant.updateMany({
+        where: { id: variantId, stock: expectedStock },
+        data: { stock, lowStockThreshold },
+      });
+      const variant = await tx.productVariant.findUnique({
+        where: { id: variantId },
+        select: { stock: true, product: { select: { slug: true } } },
+      });
+      if (!variant) return { ok: false as const, error: 'Esa pieza ya no existe' };
+      if (!count)
+        return {
+          ok: false as const,
+          error: `El stock cambió mientras editabas: ahora hay ${variant.stock}. Revisa la cantidad y guarda de nuevo.`,
+          currentStock: variant.stock,
+        };
+      if (stock !== expectedStock)
+        await tx.inventoryMovement.create({
+          data: { variantId, quantity: stock - expectedStock, reason, note: note || `Inventario corregido: de ${expectedStock} a ${stock}`, userId: user.id },
+        });
+      return { ok: true as const, slug: variant.product.slug };
+    });
+    if (!result.ok) return result;
+    refreshCatalog(result.slug);
+    return { ok: true, stock };
+  } catch (error) {
+    console.error('[admin-products] editStock', error);
+    return { ok: false, error: 'No se pudo guardar. Inténtalo de nuevo.' };
   }
 }

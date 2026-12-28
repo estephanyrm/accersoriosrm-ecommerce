@@ -192,7 +192,7 @@ export const ProductForm = ({
           {err('media')}
         </Section>
 
-        <Section title="Variantes" description="Tallas, grosores o colores. El stock inicial solo se define al crear la variante; luego se ajusta desde Inventario.">
+        <Section title="Variantes" description="Tallas, grosores o colores. El stock inicial solo se define al crear la variante; luego se corrige en Inventario con el botón Editar.">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[840px] text-sm">
               <thead className="text-left text-xs text-muted-foreground">
@@ -246,7 +246,7 @@ export const ProductForm = ({
                       <Input inputMode="numeric" placeholder="Igual" className="bg-white!" aria-label={`Precio propio variante ${i + 1}`} {...register(`variants.${i}.price`)} />
                     </td>
                     <td className="w-20 pr-2 pb-2">
-                      <Input inputMode="numeric" className="bg-white!" disabled={Boolean(v.id)} title={v.id ? 'Ajústalo desde Inventario' : undefined} aria-label={`Stock inicial variante ${i + 1}`} {...register(`variants.${i}.stock`)} />
+                      <Input inputMode="numeric" className="bg-white!" disabled={Boolean(v.id)} title={v.id ? 'Corrígelo en Inventario con el botón Editar' : undefined} aria-label={`Stock inicial variante ${i + 1}`} {...register(`variants.${i}.stock`)} />
                     </td>
                     <td className="w-16 pr-2 pb-2">
                       <Input inputMode="numeric" className="bg-white!" aria-label={`Stock mínimo variante ${i + 1}`} {...register(`variants.${i}.lowStockThreshold`)} />
