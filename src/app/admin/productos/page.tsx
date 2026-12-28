@@ -2,6 +2,7 @@ import { Plus, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { DeleteProductButton } from '@/components/admin/DeleteProductButton';
 import { PageHeader, StatusBadge } from '@/components/admin/PageHeader';
 import { buttonVariants } from '@/components/ui/button';
 import { ProductStatus, type Prisma } from '@/generated/prisma/client';
@@ -45,6 +46,7 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
         category: { select: { name: true } },
         media: { where: { type: 'IMAGE' }, orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
         variants: { where: { isActive: true }, select: { stock: true, lowStockThreshold: true } },
+        _count: { select: { orderItems: true } },
       },
     }),
     db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { slug: true, name: true } }),
@@ -93,6 +95,9 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
                 <th className="px-4 py-3 font-medium">Estado</th>
                 <th className="px-4 py-3 text-right font-medium">Precio</th>
                 <th className="px-4 py-3 text-right font-medium">Stock</th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">Eliminar</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -119,12 +124,20 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
                     <td className={cn('px-4 py-2.5 text-right font-medium', stock === 0 ? 'text-destructive' : low && 'text-amber-700')}>
                       {stock} <span className="text-xs font-normal text-muted-foreground">({p.variants.length} var.)</span>
                     </td>
+                    <td className="px-4 py-2.5 text-right">
+                      {/* Por encima del enlace que cubre la fila. Uno archivado con ventas ya no se puede eliminar */}
+                      {!(p.status === 'ARCHIVED' && p._count.orderItems > 0) && (
+                        <span className="relative z-10 inline-flex">
+                          <DeleteProductButton id={p.id} name={p.name} hasOrders={p._count.orderItems > 0} />
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
               {products.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
                     No hay productos con estos filtros.
                   </td>
                 </tr>

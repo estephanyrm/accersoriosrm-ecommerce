@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { DeleteProductButton } from '@/components/admin/DeleteProductButton';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { ProductForm } from '@/components/admin/ProductForm';
 import { getPickerProducts } from '@/server/admin-picker';
@@ -17,7 +18,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
   const [product, categories, settings, pickerProducts] = await Promise.all([
     db.product.findUnique({
       where: { id },
-      include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } }, complements: { select: { id: true } } },
+      include: { variants: { orderBy: { sortOrder: 'asc' } }, media: { orderBy: { sortOrder: 'asc' } }, complements: { select: { id: true } }, _count: { select: { orderItems: true } } },
     }),
     db.category.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
     getBusinessSettings(),
@@ -33,11 +34,16 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
         back={{ href: '/admin/productos', label: 'Volver a productos' }}
         description={`Actualizado ${product.updatedAt.toLocaleDateString('es-CO')}`}
         actions={
-          product.status === 'ACTIVE' && (
-            <Link href={`/producto/${product.slug}`} target="_blank" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-              Ver en la tienda <ExternalLink className="size-3.5" />
-            </Link>
-          )
+          <>
+            {product.status === 'ACTIVE' && (
+              <Link href={`/producto/${product.slug}`} target="_blank" className="mr-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+                Ver en la tienda <ExternalLink className="size-3.5" />
+              </Link>
+            )}
+            {!(product.status === 'ARCHIVED' && product._count.orderItems > 0) && (
+              <DeleteProductButton id={product.id} name={product.name} hasOrders={product._count.orderItems > 0} withText />
+            )}
+          </>
         }
       />
       <div className="p-6 lg:p-10">

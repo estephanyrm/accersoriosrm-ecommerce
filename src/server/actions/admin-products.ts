@@ -2,7 +2,7 @@
 
 import { updateTag } from 'next/cache';
 import { z } from 'zod';
-import { InventoryReason, Prisma } from '@/generated/prisma/client';
+import { InventoryReason, Prisma, ProductStatus } from '@/generated/prisma/client';
 import { productSchema, stockAdjustmentSchema, stockEditSchema, type ProductInput } from '@/lib/validation/product';
 import { CACHE_TAGS } from '../catalog';
 import { db } from '../db';
@@ -87,6 +87,33 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
     }
     console.error('[admin-products] save', error);
     return { ok: false, error: error instanceof Error ? error.message : 'No se pudo guardar' };
+  }
+}
+
+export type DeleteProductResult = { ok: true; archived: boolean } | { ok: false; error: string };
+
+/** Elimina un producto. Si ya está en algún pedido se archiva, para no dañar el historial de ventas. */
+export async function deleteProduct(id: string): Promise<DeleteProductResult> {
+  await assertStaff();
+  if (typeof id !== 'string' || !id) return { ok: false, error: 'Producto no encontrado' };
+
+  try {
+    const product = await db.product.findUnique({ where: { id }, select: { slug: true, media: { select: { url: true } } } });
+    if (!product) return { ok: false, error: 'Ese producto ya no existe' };
+
+    // La condición va en el mismo borrado: un pedido que entre en ese momento no pierde su producto
+    const { count } = await db.product.deleteMany({
+      where: { id, orderItems: { none: {} }, variants: { none: { orderItems: { some: {} } } } },
+    });
+    if (count) await deleteStoredFiles(product.media.map(m => m.url)).catch(error => console.error('[admin-products] cleanup', error));
+    else await db.product.update({ where: { id }, data: { status: ProductStatus.ARCHIVED } });
+
+    refreshCatalog(product.slug);
+    updateTag(CACHE_TAGS.looks);
+    return { ok: true, archived: !count };
+  } catch (error) {
+    console.error('[admin-products] delete', error);
+    return { ok: false, error: 'No se pudo eliminar. Inténtalo de nuevo.' };
   }
 }
 
